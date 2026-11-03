@@ -25,8 +25,8 @@ export default function HomePage() {
       {/* Hero */}
       <section className="relative h-[88vh] min-h-[560px] w-full overflow-hidden bg-stone-900">
         <Image
-          src="https://images.unsplash.com/photo-1594882645126-14020914d58d?w=1800&q=80"
-          alt="Corredor de trail en la montaña"
+          src="/eventos.jpeg"
+          alt="Corredor de trail sobre una roca"
           fill
           priority
           className="object-cover"
