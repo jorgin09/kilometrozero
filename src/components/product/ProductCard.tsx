@@ -11,7 +11,7 @@ export function ProductCard({ product }: { product: Product }) {
     product.variants?.reduce((sum, v) => sum + v.inventory_quantity, 0) ?? 0
 
   return (
-    <Link href={`/productos/${product.slug}`} className="group block">
+    <Link href={`/tienda/productos/${product.slug}`} className="group block">
       <div className="relative aspect-[3/4] overflow-hidden bg-stone-100">
         {mainImage ? (
           <Image

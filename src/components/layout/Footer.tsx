@@ -30,13 +30,13 @@ export function Footer() {
             Tienda
           </h3>
           <div className="mt-4 flex flex-col gap-2 text-sm text-stone-500">
-            <a href="/productos?categoria=camisetas" className="hover:text-ink">
+            <a href="/tienda/productos?categoria=camisetas" className="hover:text-ink">
               Camisetas
             </a>
-            <a href="/productos?categoria=calzado" className="hover:text-ink">
+            <a href="/tienda/productos?categoria=calzado" className="hover:text-ink">
               Calzado
             </a>
-            <a href="/productos?categoria=accesorios" className="hover:text-ink">
+            <a href="/tienda/productos?categoria=accesorios" className="hover:text-ink">
               Accesorios
             </a>
           </div>

@@ -16,7 +16,7 @@ export function Header() {
 
       <div className="border-b border-stone-200">
         <div className="mx-auto max-w-7xl px-4 h-24 flex items-center justify-between">
-          <Link href="/" className="flex items-center">
+          <Link href="/tienda" className="flex items-center">
             <Image
               src="/logo-km0-final.png"
               alt="Kilómetro Zero — Adventure"
@@ -28,19 +28,19 @@ export function Header() {
           </Link>
 
           <nav className="hidden md:flex gap-8 text-xs font-semibold uppercase tracking-widest text-ink">
-            <Link href="/productos?categoria=eventos" className={NAV_LINK_CLASS}>
+            <Link href="/tienda/productos?categoria=eventos" className={NAV_LINK_CLASS}>
               Eventos
             </Link>
-            <Link href="/productos" className={NAV_LINK_CLASS}>
+            <Link href="/tienda/productos" className={NAV_LINK_CLASS}>
               Todo
             </Link>
-            <Link href="/productos?categoria=camisetas" className={NAV_LINK_CLASS}>
+            <Link href="/tienda/productos?categoria=camisetas" className={NAV_LINK_CLASS}>
               Camisetas
             </Link>
-            <Link href="/productos?categoria=calzado" className={NAV_LINK_CLASS}>
+            <Link href="/tienda/productos?categoria=calzado" className={NAV_LINK_CLASS}>
               Calzado
             </Link>
-            <Link href="/productos?categoria=accesorios" className={NAV_LINK_CLASS}>
+            <Link href="/tienda/productos?categoria=accesorios" className={NAV_LINK_CLASS}>
               Accesorios
             </Link>
           </nav>

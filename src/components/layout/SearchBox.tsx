@@ -12,7 +12,7 @@ export function SearchBox() {
     e.preventDefault()
     const params = new URLSearchParams()
     if (value.trim()) params.set('busqueda', value.trim())
-    router.push(`/productos${params.size > 0 ? `?${params.toString()}` : ''}`)
+    router.push(`/tienda/productos${params.size > 0 ? `?${params.toString()}` : ''}`)
   }
 
   return (

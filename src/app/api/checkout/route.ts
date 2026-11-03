@@ -52,8 +52,8 @@ export async function POST(req: NextRequest) {
     mode: 'payment',
     payment_method_types: ['card'],
     line_items,
-    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/checkout/exito?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/productos`,
+    success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/tienda/checkout/exito?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/tienda/productos`,
     metadata: {
       cart_id: cartId,
     },

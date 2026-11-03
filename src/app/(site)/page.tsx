@@ -47,7 +47,7 @@ export default function HomePage() {
             al máximo.
           </p>
           <Link
-            href="/productos?categoria=eventos"
+            href="/tienda/productos?categoria=eventos"
             className="mt-8 inline-block border-2 border-paper px-8 py-4 text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-ink"
           >
             Eventos
@@ -79,7 +79,7 @@ export default function HomePage() {
             montaña.
           </p>
           <Link
-            href="/productos"
+            href="/tienda/productos"
             className="mt-8 inline-block border-2 border-paper px-8 py-4 text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-ink"
           >
             Ver catálogo
@@ -97,7 +97,7 @@ export default function HomePage() {
           {CATEGORIAS.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/productos?categoria=${cat.slug}`}
+              href={`/tienda/productos?categoria=${cat.slug}`}
               className="group relative block aspect-[3/4] overflow-hidden bg-stone-100"
             >
               <Image

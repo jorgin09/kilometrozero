@@ -4,11 +4,19 @@ import type { NextRequest } from 'next/server'
 const COMING_SOON_PATH = '/proximamente'
 
 export function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+
+  if (pathname === '/tienda' || pathname.startsWith('/tienda/')) {
+    const destination = request.nextUrl.clone()
+    destination.pathname = pathname.slice('/tienda'.length) || '/'
+    return NextResponse.rewrite(destination)
+  }
+
   if (process.env.COMING_SOON === 'false') {
     return NextResponse.next()
   }
 
-  if (request.nextUrl.pathname === COMING_SOON_PATH) {
+  if (pathname === COMING_SOON_PATH) {
     return NextResponse.next()
   }
 
