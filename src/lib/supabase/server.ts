@@ -9,10 +9,16 @@ export async function createClient() {
     {
       cookies: {
         getAll: () => cookieStore.getAll(),
-        setAll: (cookiesToSet) =>
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          ),
+        setAll: (cookiesToSet) => {
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            )
+          } catch {
+            // Los Server Components no pueden escribir cookies. La sesión
+            // del café se renueva en proxy.ts, así que aquí se puede ignorar.
+          }
+        },
       },
     }
   )
