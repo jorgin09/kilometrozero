@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 
 export const metadata: Metadata = {
-  title: 'Kilómetro Zero — Próximamente',
-  description: 'Equipo técnico para trail running y montaña. Muy pronto.',
+  title: 'Kilómetro Zero — Te esperamos',
+  description: 'Equipo técnico para trail running y montaña. Te esperamos.',
 }
 
 export default function ProximamentePage() {
@@ -44,7 +44,7 @@ export default function ProximamentePage() {
           Te esperamos
         </p>
         <p className="km0-sub inline-block text-sm font-semibold uppercase tracking-[0.3em] text-[#cfcabb] transition-[transform,filter] duration-500 ease-out hover:scale-105 hover:drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]">
-          Guatemala
+          Quetzaltenango, Guatemala
         </p>
       </div>
     </div>
