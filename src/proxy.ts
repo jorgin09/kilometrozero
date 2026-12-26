@@ -56,6 +56,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(destination)
   }
 
+  // Menú público del café (el código QR de las mesas apunta aquí)
+  if (pathname === '/menu') {
+    return NextResponse.next()
+  }
+
   if (process.env.COMING_SOON === 'false') {
     return NextResponse.next()
   }

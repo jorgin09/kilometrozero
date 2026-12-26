@@ -1,6 +1,6 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getStaff } from './dal'
@@ -20,6 +20,12 @@ function fail(error: DbError, fallback: string): { ok: false; error: string } {
   if (error.code === 'P0001') return { ok: false, error: error.message }
   console.error(fallback, error)
   return { ok: false, error: fallback }
+}
+
+// Actualiza la pantalla y también el menú público
+function menuChanged() {
+  revalidatePath('/menu')
+  refresh()
 }
 
 async function checkRole(role?: CafeRole): Promise<string | null> {
@@ -127,7 +133,7 @@ export async function saveProduct(input: ProductInput): Promise<ActionResult> {
   })
 
   if (error) return fail(error, 'No se pudo guardar el producto.')
-  refresh()
+  menuChanged()
   return { ok: true, data: undefined }
 }
 
@@ -144,7 +150,7 @@ export async function saveCategory(id: string | null, name: string): Promise<Act
 
   if (error?.code === '23505') return { ok: false, error: 'Ya existe esa categoría.' }
   if (error) return fail(error, 'No se pudo guardar la categoría.')
-  refresh()
+  menuChanged()
   return { ok: true, data: undefined }
 }
 
@@ -169,7 +175,7 @@ export async function saveExtra(
     : await supabase.from('cafe_extras').insert(values)
 
   if (error) return fail(error, 'No se pudo guardar el extra.')
-  refresh()
+  menuChanged()
   return { ok: true, data: undefined }
 }
 
@@ -194,7 +200,7 @@ export async function deleteMenuItem(
     return { ok: false, error: 'La categoría tiene productos. Muévelos o elimínalos primero.' }
   }
   if (error) return fail(error, 'No se pudo eliminar.')
-  refresh()
+  menuChanged()
   return { ok: true, data: undefined }
 }
 

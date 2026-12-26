@@ -413,8 +413,14 @@ export function MenuEditor({ menu }: { menu: CafeMenu }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className={TITLE}>Menú</h1>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <h1 className={`${TITLE} mr-auto`}>Menú</h1>
+        <a href="/menu" target="_blank" rel="noopener" className="py-3 text-sm underline">
+          Ver menú público
+        </a>
+        <a href="/cafe/qr" target="_blank" rel="noopener" className="py-3 text-sm underline">
+          Imprimir QR
+        </a>
         {menu.categories.length > 0 && (
           <button onClick={() => setEditing('new')} className={PRIMARY_BUTTON}>
             Nuevo producto

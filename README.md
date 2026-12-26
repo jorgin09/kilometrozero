@@ -72,6 +72,8 @@ propio y no depende de `COMING_SOON`.
 3. Entra a `/cafe` y crea el menú: primero una categoría, después los productos.
 4. Abre la caja en `/cafe/caja`. Sin caja abierta no se puede vender.
 5. Agrega a los baristas en `/cafe/personal`.
+6. El menú público está en `/menu` y se actualiza al editar el del café. Imprime su código
+   QR para las mesas desde **Menú → Imprimir QR**.
 
 | | Dueño | Barista |
 |---|---|---|

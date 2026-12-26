@@ -1,14 +1,11 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import { MAPS_URL, STORE_ADDRESS, STORE_CITY } from '@/lib/store-info'
 
 export const metadata: Metadata = {
   title: 'Kilómetro Zero — Te esperamos',
   description: 'Equipo técnico para trail running y montaña. Te esperamos.',
 }
-
-// Abre la ruta hasta el local en Google Maps
-const MAPS_URL =
-  'https://www.google.com/maps/dir/?api=1&destination=14.837181,-91.520087'
 
 export default function ProximamentePage() {
   return (
@@ -48,12 +45,12 @@ export default function ProximamentePage() {
           Te esperamos
         </p>
         <p className="km0-sub inline-block text-sm font-semibold uppercase tracking-[0.3em] text-[#cfcabb] transition-[transform,filter] duration-500 ease-out hover:scale-105 hover:drop-shadow-[0_10px_20px_rgba(0,0,0,0.6)]">
-          Quetzaltenango, Guatemala
+          {STORE_CITY}
         </p>
       </div>
 
       <div className="relative flex flex-col items-center gap-5">
-        <address className="text-lg not-italic text-paper">15 Avenida 1-37</address>
+        <address className="text-lg not-italic text-paper">{STORE_ADDRESS}</address>
         <a
           href={MAPS_URL}
           target="_blank"
