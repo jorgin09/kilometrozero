@@ -87,6 +87,20 @@ propio y no depende de `COMING_SOON`.
 El ticket se adapta a papel de 58 mm, 80 mm u hoja normal: elige el tamaño del papel en el
 diálogo de impresión. Es un comprobante interno, no una factura (FEL).
 
+## 8. Carreras virtuales
+
+Inscripciones con pago por transferencia, en `/carreras`. Las administra el dueño del café en
+`/carreras/admin`, con su misma cuenta. No depende de `COMING_SOON`.
+
+1. En **SQL Editor**, ejecuta todo el contenido de `schema-carreras.sql` (una sola vez, después
+   de `schema-cafe.sql`). También crea el espacio privado `race-receipts` para las boletas.
+2. En `/carreras/admin`, guarda los datos de pago. Sin ellos no se puede publicar una carrera.
+3. Crea la carrera como borrador, revísala y publícala.
+4. Los corredores se inscriben y suben su boleta. Al confirmar el pago se asigna el dorsal.
+
+No se envían correos: el corredor ve los cambios en **Mis carreras**. Si olvida su contraseña,
+el dueño le crea una nueva desde la lista de inscripciones.
+
 ## Estructura del proyecto
 
 ```
@@ -107,6 +121,7 @@ src/
     stripe.ts                   Cliente de Stripe
     supabase/                   Clientes de Supabase (server/client)
     types.ts                    Tipos compartidos
+schema-carreras.sql             Carreras virtuales: eventos, inscripciones y pagos
 schema-cafe.sql                 Tablas, permisos y funciones del café
 schema-cafe-caja.sql            Caja y reportes del café
 schema.sql                      Esquema de base de datos + RLS + datos de ejemplo

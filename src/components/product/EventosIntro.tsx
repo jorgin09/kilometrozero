@@ -1,4 +1,5 @@
 import Image from 'next/image'
+import Link from 'next/link'
 
 const RUTAS = [
   { reto: 'Sendero Volcán de Agua', distancia: '15.4 km', dplus: '1,565 m', ventana: '4 semanas' },
@@ -72,6 +73,12 @@ export function EventosIntro() {
         Guatemala o en su cinta en casa— convierte los kilómetros que ya corre en una
         carrera con dorsal, mapa y medalla.
       </p>
+      <Link
+        href="/carreras"
+        className="mb-10 mt-6 inline-flex min-h-12 items-center bg-ink px-8 text-xs font-semibold uppercase tracking-widest text-paper hover:bg-moss-dark"
+      >
+        Ver carreras
+      </Link>
 
       <Tramo numero="TRAMO 01" titulo="Cómo funciona" marcador="5K · 10K · 21K · acumulativos">
         <p>

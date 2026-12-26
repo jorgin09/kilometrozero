@@ -5,9 +5,9 @@ import { createServerClient } from '@supabase/ssr'
 const COMING_SOON_PATH = '/proximamente'
 const CAFE_LOGIN_PATH = '/cafe/login'
 
-// Renueva la sesión del personal del café y manda al login a quien no la tenga.
-// Los permisos reales se comprueban en lib/cafe/dal.ts y en la base de datos.
-async function cafeProxy(request: NextRequest) {
+// Renueva la sesión. Con `loginPath`, manda ahí a quien no la tenga.
+// Los permisos reales se comprueban en lib/*/dal.ts y en la base de datos.
+async function sessionProxy(request: NextRequest, loginPath?: string) {
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -33,8 +33,8 @@ async function cafeProxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (!user && request.nextUrl.pathname !== CAFE_LOGIN_PATH) {
-    const redirect = NextResponse.redirect(new URL(CAFE_LOGIN_PATH, request.url))
+  if (!user && loginPath && request.nextUrl.pathname !== loginPath) {
+    const redirect = NextResponse.redirect(new URL(loginPath, request.url))
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie))
     return redirect
   }
@@ -47,7 +47,12 @@ export async function proxy(request: NextRequest) {
 
   // El café tiene su propio login, así que no pasa por "Próximamente".
   if (pathname === '/cafe' || pathname.startsWith('/cafe/')) {
-    return cafeProxy(request)
+    return sessionProxy(request, CAFE_LOGIN_PATH)
+  }
+
+  // Carreras virtuales: la lista es pública y cada página pide sesión si la necesita
+  if (pathname === '/carreras' || pathname.startsWith('/carreras/')) {
+    return sessionProxy(request)
   }
 
   if (pathname === '/tienda' || pathname.startsWith('/tienda/')) {

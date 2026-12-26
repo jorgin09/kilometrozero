@@ -24,12 +24,12 @@ function fail(message: string, error: unknown): { ok: false; error: string } {
   return { ok: false, error: message }
 }
 
-async function findUserId(admin: Admin, email: string) {
+async function findUser(admin: Admin, email: string) {
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: USERS_PER_PAGE })
     if (error) throw error
     const user = data.users.find((u) => u.email?.toLowerCase() === email)
-    if (user) return user.id
+    if (user) return user
     if (data.users.length < USERS_PER_PAGE) return null
   }
 }
@@ -58,7 +58,15 @@ export async function addStaff(input: {
       return fail('No se pudo crear la cuenta.', created.error)
     }
     try {
-      userId = await findUserId(admin, email)
+      const user = await findUser(admin, email)
+      // Los corredores crean su cuenta sin comprobar el correo: podría no ser suyo
+      if (user?.app_metadata.runner === true) {
+        return {
+          ok: false,
+          error: 'Ese correo ya tiene una cuenta de corredor. Usa otro correo para el café.',
+        }
+      }
+      userId = user?.id ?? null
     } catch (error) {
       return fail('No se pudo buscar la cuenta.', error)
     }

@@ -47,6 +47,12 @@ await api('/rest/v1/cafe_staff?select=user_id&limit=1')
 let user = await findUser()
 let password = null
 
+// Los corredores crean su cuenta sin comprobar el correo: podría no ser suyo
+if (user?.app_metadata?.runner) {
+  console.error('Ese correo ya tiene una cuenta de corredor. Usa otro correo para el café.')
+  process.exit(1)
+}
+
 if (!user) {
   password = randomBytes(12).toString('base64url')
   user = await api('/auth/v1/admin/users', {
