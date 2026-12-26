@@ -93,3 +93,14 @@ export function addDays(date: string, days: number) {
 export function daysBetween(from: string, to: string) {
   return (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS
 }
+
+export function formatTicketDate(iso: string) {
+  return new Date(iso).toLocaleString('es-GT', {
+    timeZone: TIME_ZONE,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}

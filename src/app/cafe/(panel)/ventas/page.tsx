@@ -1,5 +1,6 @@
 import { CancelOrderButton } from '@/components/cafe/CancelOrderButton'
 import { OrderItems } from '@/components/cafe/OrderItems'
+import { TicketLink } from '@/components/cafe/TicketLink'
 import { FIELD, SECONDARY_BUTTON, TITLE } from '@/components/cafe/styles'
 import { getSales, requireOwner } from '@/lib/cafe/dal'
 import {
@@ -87,7 +88,10 @@ export default async function CafeVentasPage({
                     {STATUS_LABELS[order.status]}
                     {isCancelled && order.cancelled_by_name && ` por ${order.cancelled_by_name}`}
                   </p>
-                  {!isCancelled && <CancelOrderButton id={order.id} number={order.number} />}
+                  <div className="flex justify-end gap-4">
+                    <TicketLink number={order.number} />
+                    {!isCancelled && <CancelOrderButton id={order.id} number={order.number} />}
+                  </div>
                 </div>
               </li>
             )

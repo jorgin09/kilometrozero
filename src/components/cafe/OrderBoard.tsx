@@ -7,6 +7,7 @@ import { formatTime } from '@/lib/cafe/format'
 import type { CafeOrder, OrderStatus } from '@/lib/cafe/types'
 import { CancelOrderButton } from './CancelOrderButton'
 import { OrderItems } from './OrderItems'
+import { TicketLink } from './TicketLink'
 import { PRIMARY_BUTTON, TITLE } from './styles'
 
 const REFRESH_MS = 15_000
@@ -48,13 +49,18 @@ function OrderCard({ order, isOwner }: { order: CafeOrder; isOwner: boolean }) {
           {error}
         </p>
       )}
-      {next && (
-        <div className="mt-4 flex items-center gap-4">
-          <button onClick={advance} disabled={pending} className={`${PRIMARY_BUTTON} flex-1`}>
+      {next ? (
+        <div className="mt-4">
+          <button onClick={advance} disabled={pending} className={`${PRIMARY_BUTTON} w-full`}>
             {pending ? 'Guardando...' : next.label}
           </button>
-          {isOwner && <CancelOrderButton id={order.id} number={order.number} />}
+          <div className="flex justify-between">
+            <TicketLink number={order.number} />
+            {isOwner && <CancelOrderButton id={order.id} number={order.number} />}
+          </div>
         </div>
+      ) : (
+        <TicketLink number={order.number} />
       )}
     </li>
   )

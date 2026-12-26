@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/cafe/ventas', label: 'Ventas', ownerOnly: true },
   { href: '/cafe/reportes', label: 'Reportes', ownerOnly: true },
   { href: '/cafe/menu', label: 'Menú', ownerOnly: true },
+  { href: '/cafe/personal', label: 'Personal', ownerOnly: true },
 ]
 
 export function CafeNav({ isOwner }: { isOwner: boolean }) {

@@ -2,9 +2,17 @@ import 'server-only'
 
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { dayRange, today } from './format'
-import type { CafeMenu, CafeOrder, CafeReport, CafeShift, CafeStaff } from './types'
+import type {
+  CafeMenu,
+  CafeOrder,
+  CafeReport,
+  CafeShift,
+  CafeStaff,
+  CafeStaffMember,
+} from './types'
 
 const ORDER_SELECT = `
   id, number, status, payment_method, total, customer_name,
@@ -189,4 +197,36 @@ export async function getReport(from: string, to: string): Promise<CafeReport> {
   const { data, error } = await supabase.rpc('cafe_report', { p_from: from, p_to: to })
   if (error) throw new Error(`No se pudo cargar el reporte: ${error.message}`)
   return data as CafeReport
+}
+
+export async function getTicket(number: number): Promise<CafeOrder | null> {
+  await requireStaff()
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('cafe_orders')
+    .select(ORDER_SELECT)
+    .eq('number', number)
+    .maybeSingle()
+
+  if (error) throw new Error(`No se pudo cargar el ticket: ${error.message}`)
+  return data ? sortItems([data])[0] : null
+}
+
+export async function getStaffList(): Promise<CafeStaffMember[]> {
+  await requireOwner()
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('cafe_staff')
+    .select('user_id, name, role, active')
+    .order('name')
+  if (error) throw new Error(`No se pudo cargar el personal: ${error.message}`)
+
+  // El correo vive en Supabase Auth, que solo se consulta con la clave de servicio
+  const admin = createAdminClient()
+  return Promise.all(
+    (data as Omit<CafeStaffMember, 'email'>[]).map(async (member) => {
+      const { data: account } = await admin.auth.admin.getUserById(member.user_id)
+      return { ...member, email: account.user?.email ?? 'Correo no disponible' }
+    })
+  )
 }

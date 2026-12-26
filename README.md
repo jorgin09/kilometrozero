@@ -65,13 +65,13 @@ propio y no depende de `COMING_SOON`.
 1. En Supabase, ve a **SQL Editor** y ejecuta todo el contenido de `schema-cafe.sql` y
    después el de `schema-cafe-caja.sql` (una sola vez cada uno; no modifican las
    tablas de la tienda).
-2. Da acceso a cada persona. El script crea la cuenta y muestra su contraseña una sola vez:
+2. Crea el acceso del dueño. El script muestra su contraseña una sola vez:
    ```bash
    node --env-file=.env.local scripts/cafe-add-staff.mjs correo@ejemplo.com "Nombre" dueño
-   node --env-file=.env.local scripts/cafe-add-staff.mjs otro@ejemplo.com "Nombre" barista
    ```
 3. Entra a `/cafe` y crea el menú: primero una categoría, después los productos.
 4. Abre la caja en `/cafe/caja`. Sin caja abierta no se puede vender.
+5. Agrega a los baristas en `/cafe/personal`.
 
 | | Dueño | Barista |
 |---|---|---|
@@ -79,9 +79,11 @@ propio y no depende de `COMING_SOON`.
 | Abrir y cerrar caja, registrar gastos | Sí | Sí |
 | Ver el efectivo esperado antes de cerrar | Sí | No |
 | Editar menú y precios | Sí | No |
+| Administrar al personal | Sí | No |
 | Ver ventas y reportes, anular pedidos | Sí | No |
 
-Para quitar el acceso a alguien, pon `active` en `false` en la tabla `cafe_staff`.
+El ticket se adapta a papel de 58 mm, 80 mm u hoja normal: elige el tamaño del papel en el
+diálogo de impresión. Es un comprobante interno, no una factura (FEL).
 
 ## Estructura del proyecto
 

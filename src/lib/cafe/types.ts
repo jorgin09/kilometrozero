@@ -125,3 +125,8 @@ export interface CafeReport {
   by_hour: { hour: number; orders: number; total: number }[]
   products: { name: string; quantity: number; total: number }[]
 }
+
+export interface CafeStaffMember extends CafeStaff {
+  active: boolean
+  email: string
+}

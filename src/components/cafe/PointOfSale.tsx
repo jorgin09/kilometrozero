@@ -6,6 +6,7 @@ import { createOrder } from '@/lib/cafe/actions'
 import { money, PAYMENT_LABELS, sumMoney } from '@/lib/cafe/format'
 import type { CafeExtra, CafeMenu, CafeProduct, CafeSize, PaymentMethod } from '@/lib/cafe/types'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
+import { TicketLink } from './TicketLink'
 
 interface Line {
   key: string
@@ -138,7 +139,9 @@ export function PointOfSale({
   const [payment, setPayment] = useState<PaymentMethod>('cash')
   const [customer, setCustomer] = useState('')
   const [received, setReceived] = useState('')
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
+  const [message, setMessage] = useState<{ ok: boolean; text: string; order?: number } | null>(
+    null
+  )
   const [pending, startTransition] = useTransition()
   // Se conserva mientras el pedido no cambie, para que reintentar tras un
   // corte de conexión no registre la venta dos veces.
@@ -211,7 +214,7 @@ export function PointOfSale({
         setCustomer('')
         setReceived('')
         setPayment('cash')
-        setMessage({ ok: true, text: `Pedido #${result.data} registrado` })
+        setMessage({ ok: true, text: `Pedido #${result.data} registrado`, order: result.data })
       } catch {
         setMessage({
           ok: false,
@@ -372,14 +375,15 @@ export function PointOfSale({
         )}
 
         {message && (
-          <p
+          <div
             role={message.ok ? 'status' : 'alert'}
-            className={`px-4 py-3 text-sm font-semibold ${
+            className={`flex min-h-11 items-center justify-between gap-4 px-4 py-2 text-sm font-semibold ${
               message.ok ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700'
             }`}
           >
-            {message.text}
-          </p>
+            <p>{message.text}</p>
+            {message.order !== undefined && <TicketLink number={message.order} />}
+          </div>
         )}
 
         {lines.length > 0 && (
