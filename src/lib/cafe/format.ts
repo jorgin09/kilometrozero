@@ -23,6 +23,16 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: 'Anulado',
 }
 
+// Nombre del tamaño cuando el producto tiene uno solo: no hace falta mostrarlo
+export const SINGLE_SIZE = 'Único'
+
+export function sizeNames(sizes: { name: string }[]) {
+  return sizes
+    .map((s) => s.name)
+    .filter((name) => name !== SINGLE_SIZE)
+    .join(' / ')
+}
+
 export function money(amount: number) {
   return `Q${amount.toFixed(2)}`
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { money } from '@/lib/cafe/format'
+import { money, SINGLE_SIZE } from '@/lib/cafe/format'
 import { getPublicMenu } from '@/lib/cafe/public-menu'
 import { MAPS_URL, STORE_ADDRESS, STORE_CITY } from '@/lib/store-info'
 
@@ -64,7 +64,7 @@ export default async function MenuPage() {
                 <ul className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:gap-6">
                   {product.sizes.map((size) => (
                     <li key={size.id} className="whitespace-nowrap">
-                      {product.sizes.length > 1 && (
+                      {size.name !== SINGLE_SIZE && (
                         <span className="text-sm text-stone-600">{size.name} </span>
                       )}
                       <span className="text-lg font-semibold">{money(size.price)}</span>

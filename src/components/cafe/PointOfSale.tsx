@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { createOrder } from '@/lib/cafe/actions'
-import { discountAmount, money, PAYMENT_LABELS, sumMoney } from '@/lib/cafe/format'
+import { discountAmount, money, PAYMENT_LABELS, sizeNames, sumMoney } from '@/lib/cafe/format'
 import type { CafeExtra, CafeMenu, CafeProduct, CafeSize, PaymentMethod } from '@/lib/cafe/types'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { TicketLink } from './TicketLink'
@@ -299,6 +299,9 @@ export function PointOfSale({
                         >
                           <span className={`text-base font-semibold ${inOrder > 0 ? 'pr-8' : ''}`}>
                             {p.name}
+                            <span className="block text-sm font-normal text-stone-600">
+                              {sizeNames(p.sizes)}
+                            </span>
                           </span>
                           <span className="text-sm text-stone-600">
                             {p.sizes.length > 1 && 'Desde '}

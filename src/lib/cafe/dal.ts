@@ -70,6 +70,7 @@ export async function getMenu(): Promise<CafeMenu> {
       .select(
         'id, category_id, name, available, allows_extras, sizes:cafe_product_sizes(id, name, price, position)'
       )
+      .order('created_at') // en el orden en que se agregaron, como en el menú impreso
       .order('name'),
     supabase.from('cafe_extras').select('id, name, price, available').order('name'),
     supabase

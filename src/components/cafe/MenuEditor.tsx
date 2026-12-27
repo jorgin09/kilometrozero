@@ -8,7 +8,7 @@ import {
   saveExtra,
   saveProduct,
 } from '@/lib/cafe/actions'
-import { money } from '@/lib/cafe/format'
+import { money, SINGLE_SIZE } from '@/lib/cafe/format'
 import type { CafeCategory, CafeDiscount, CafeExtra, CafeMenu, CafeProduct } from '@/lib/cafe/types'
 import { ActionButton, RowActions } from './RowActions'
 import { SectionTitle } from './SectionIcon'
@@ -44,7 +44,7 @@ function ProductForm({
   const [sizes, setSizes] = useState(() =>
     product
       ? product.sizes.map((s) => ({ key: s.id, id: s.id, name: s.name, price: String(s.price) }))
-      : [{ key: 'new-0', id: undefined as string | undefined, name: 'Único', price: '' }]
+      : [{ key: 'new-0', id: undefined as string | undefined, name: SINGLE_SIZE, price: '' }]
   )
 
   function editSize(key: string, values: { name?: string; price?: string }) {

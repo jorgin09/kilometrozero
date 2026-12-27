@@ -22,6 +22,7 @@ export async function getPublicMenu(): Promise<PublicMenu> {
       .from('cafe_products')
       .select('id, category_id, name, sizes:cafe_product_sizes(id, name, price, position)')
       .eq('available', true)
+      .order('created_at') // mismo orden que en la pantalla de ventas
       .order('name'),
     supabase.from('cafe_extras').select('id, name, price').eq('available', true).order('name'),
   ])
