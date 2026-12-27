@@ -8,6 +8,7 @@ import {
   isValidDate,
   money,
   PAYMENT_LABELS,
+  paymentLabel,
   STATUS_LABELS,
   sumMoney,
   today,
@@ -25,6 +26,7 @@ export default async function CafeVentasPage({
   const orders = await getSales(date)
   const valid = orders.filter((o) => o.status !== 'cancelled')
   const cancelled = orders.length - valid.length
+  const discounted = sumMoney(valid.map((o) => o.discount_amount))
 
   return (
     <div>
@@ -47,9 +49,12 @@ export default async function CafeVentasPage({
             {valid.length} {valid.length === 1 ? 'pedido' : 'pedidos'}
             {cancelled > 0 && ` · ${cancelled} ${cancelled === 1 ? 'anulado' : 'anulados'}`}
           </dd>
+          {discounted > 0 && (
+            <dd className="text-sm text-paper/70">Descuentos: {money(discounted)}</dd>
+          )}
         </div>
         {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => {
-          const paid = valid.filter((o) => o.payment_method === method)
+          const paid = valid.filter((o) => o.payment_method === method && o.total > 0)
           return (
             <div key={method} className="border border-stone-300 bg-white p-4">
               <dt className="text-sm text-stone-600">{PAYMENT_LABELS[method]}</dt>
@@ -78,12 +83,18 @@ export default async function CafeVentasPage({
                 <div className="min-w-48 flex-1">
                   {order.customer_name && <p className="font-medium">{order.customer_name}</p>}
                   <OrderItems items={order.items} />
+                  {order.discount_name && (
+                    <p className="mt-1 break-words text-sm">
+                      {order.discount_name}: −{money(order.discount_amount)}
+                      {order.discount_note && ` (${order.discount_note})`}
+                    </p>
+                  )}
                 </div>
                 <div className="ml-auto text-right text-sm">
                   <p className={`text-base font-bold ${isCancelled ? 'line-through' : ''}`}>
                     {money(order.total)}
                   </p>
-                  <p>{PAYMENT_LABELS[order.payment_method]}</p>
+                  <p>{paymentLabel(order)}</p>
                   <p className={isCancelled ? 'text-red-700' : 'text-stone-600'}>
                     {STATUS_LABELS[order.status]}
                     {isCancelled && order.cancelled_by_name && ` por ${order.cancelled_by_name}`}

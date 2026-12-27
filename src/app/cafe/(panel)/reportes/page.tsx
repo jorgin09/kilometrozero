@@ -9,6 +9,7 @@ import {
   isValidDate,
   MAX_REPORT_DAYS,
   money,
+  sumMoney,
   today,
 } from '@/lib/cafe/format'
 
@@ -86,6 +87,13 @@ export default async function CafeReportesPage({
             <input type="date" name="hasta" required defaultValue={to} className={`${FIELD} mt-1`} />
           </label>
           <button className={SECONDARY_BUTTON}>Ver</button>
+          <a
+            href={`/cafe/reportes/excel?desde=${from}&hasta=${to}`}
+            download
+            className={`${SECONDARY_BUTTON} inline-flex items-center`}
+          >
+            Descargar Excel
+          </a>
         </form>
       </div>
       {problem && (
@@ -94,7 +102,7 @@ export default async function CafeReportesPage({
         </p>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
         <div className="bg-ink p-4 text-paper">
           <dt className="text-sm text-paper/70">Ventas</dt>
           <dd className="mt-1 text-2xl font-bold">{money(report.total)}</dd>
@@ -105,6 +113,7 @@ export default async function CafeReportesPage({
             label: 'Promedio por pedido',
             value: money(report.orders ? report.total / report.orders : 0),
           },
+          { label: 'Descuentos', value: money(sumMoney(report.discounts.map((d) => d.total))) },
           { label: 'Gastos de caja', value: money(report.expenses) },
         ].map((stat) => (
           <div key={stat.label} className="border border-stone-300 bg-white p-4">
@@ -147,6 +156,9 @@ export default async function CafeReportesPage({
 
           <section className="border border-stone-300 bg-white p-4 md:col-span-2">
             <h2 className="text-lg font-bold">Productos vendidos</h2>
+            {report.discounts.length > 0 && (
+              <p className="text-sm text-stone-600">Importes antes de descuentos.</p>
+            )}
             <table className="mt-2 w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-stone-300">
@@ -175,6 +187,30 @@ export default async function CafeReportesPage({
               </tbody>
             </table>
           </section>
+
+          {report.discounts.length > 0 && (
+            <section className="border border-stone-300 bg-white p-4 md:col-span-2">
+              <h2 className="text-lg font-bold">Descuentos y cortesías</h2>
+              <table className="mt-2 w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-stone-300">
+                    <th className="py-2 font-semibold">Descuento</th>
+                    <th className="py-2 text-right font-semibold">Pedidos</th>
+                    <th className="py-2 text-right font-semibold">Descontado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.discounts.map((d) => (
+                    <tr key={d.name} className="border-b border-stone-100">
+                      <td className="break-words py-3 pr-4 font-medium">{d.name}</td>
+                      <td className="py-3 text-right tabular-nums">{d.orders}</td>
+                      <td className="py-3 text-right tabular-nums">{money(d.total)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          )}
         </div>
       )}
     </div>

@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server'
 import { getStaff } from './dal'
 import type {
   ActionResult,
+  CafeDiscount,
   CafeRole,
   MovementKind,
   NewOrder,
@@ -93,6 +94,8 @@ export async function createOrder(order: NewOrder): Promise<ActionResult<number>
     p_customer_name: order.customerName,
     p_expected_total: order.expectedTotal,
     p_items: order.items,
+    p_discount_id: order.discountId,
+    p_discount_note: order.discountNote,
   })
 
   // También si falla: puede que el menú haya cambiado
@@ -179,10 +182,45 @@ export async function saveExtra(
   return { ok: true, data: undefined }
 }
 
+export async function saveDiscount(
+  id: string | null,
+  discount: Omit<CafeDiscount, 'id'>
+): Promise<ActionResult> {
+  const denied = await checkRole('owner')
+  if (denied) return { ok: false, error: denied }
+
+  const { kind, value } = discount
+  const name = discount.name.trim()
+  if (!name) return { ok: false, error: 'Escribe el nombre del descuento.' }
+  if (!isPrice(value) || value === 0) {
+    return { ok: false, error: 'El descuento debe ser mayor que cero.' }
+  }
+  if (kind === 'percent' && (value > 100 || !Number.isInteger(value))) {
+    return { ok: false, error: 'El porcentaje debe ser un número entero de 1 a 100.' }
+  }
+
+  const supabase = await createClient()
+  const values = {
+    name,
+    kind,
+    value,
+    owner_only: discount.owner_only,
+    available: discount.available,
+  }
+  const { error } = id
+    ? await supabase.from('cafe_discounts').update(values).eq('id', id)
+    : await supabase.from('cafe_discounts').insert(values)
+
+  if (error) return fail(error, 'No se pudo guardar el descuento.')
+  refresh()
+  return { ok: true, data: undefined }
+}
+
 const MENU_TABLES = {
   category: 'cafe_categories',
   product: 'cafe_products',
   extra: 'cafe_extras',
+  discount: 'cafe_discounts',
 } as const
 
 export async function deleteMenuItem(

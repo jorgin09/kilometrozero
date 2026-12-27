@@ -1,4 +1,11 @@
-import type { MovementKind, OrderStatus, PaymentMethod } from './types'
+import type {
+  CafeDiscount,
+  CafeOrder,
+  MovementKind,
+  OrderStatus,
+  PaymentMethod,
+  StockUnit,
+} from './types'
 
 export const TIME_ZONE = 'America/Guatemala'
 
@@ -22,6 +29,16 @@ export function money(amount: number) {
 // Suma en centavos para no arrastrar errores de decimales
 export function sumMoney(amounts: number[]) {
   return amounts.reduce((sum, n) => sum + Math.round(n * 100), 0) / 100
+}
+
+// Mismo cálculo que cafe_create_order en schema-cafe-descuentos.sql
+export function discountAmount(discount: CafeDiscount, subtotal: number) {
+  if (discount.kind === 'amount') return Math.min(discount.value, subtotal)
+  return Math.round((Math.round(subtotal * 100) * discount.value) / 100) / 100
+}
+
+export function paymentLabel(order: Pick<CafeOrder, 'total' | 'payment_method'>) {
+  return order.total === 0 ? 'Sin cobro' : PAYMENT_LABELS[order.payment_method]
 }
 
 export function formatTime(iso: string) {
@@ -103,4 +120,9 @@ export function formatTicketDate(iso: string) {
     hour: '2-digit',
     minute: '2-digit',
   })
+}
+
+export function formatQuantity(quantity: number, unit: StockUnit) {
+  const number = quantity.toLocaleString('en-US', { maximumFractionDigits: 3 })
+  return unit === 'unidad' ? `${number} ${quantity === 1 ? 'unidad' : 'unidades'}` : `${number} ${unit}`
 }
