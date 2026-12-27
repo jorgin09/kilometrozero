@@ -27,6 +27,16 @@ export default async function MenuPage() {
         className="mx-auto h-auto w-48"
       />
       <h1 className="mt-6 text-center text-4xl font-extrabold uppercase tracking-tight">Menú</h1>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <p className="text-lg">Usamos granos de café El Injerto</p>
+        <Image
+          src="/logo-el-injerto.png"
+          alt="El Injerto Coffee Experts"
+          width={249}
+          height={173}
+          className="h-auto w-28"
+        />
+      </div>
 
       {categories.length === 0 && (
         <p className="py-16 text-center text-lg text-stone-600">
