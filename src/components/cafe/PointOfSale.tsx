@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { createOrder } from '@/lib/cafe/actions'
-import { money, PAYMENT_LABELS, sumMoney } from '@/lib/cafe/format'
+import { discountAmount, money, PAYMENT_LABELS, sumMoney } from '@/lib/cafe/format'
 import type { CafeExtra, CafeMenu, CafeProduct, CafeSize, PaymentMethod } from '@/lib/cafe/types'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { TicketLink } from './TicketLink'
@@ -139,6 +139,8 @@ export function PointOfSale({
   const [payment, setPayment] = useState<PaymentMethod>('cash')
   const [customer, setCustomer] = useState('')
   const [received, setReceived] = useState('')
+  const [discountId, setDiscountId] = useState('')
+  const [discountNote, setDiscountNote] = useState('')
   const [message, setMessage] = useState<{ ok: boolean; text: string; order?: number } | null>(
     null
   )
@@ -161,7 +163,12 @@ export function PointOfSale({
     size: sizesById.get(line.size.id) ?? line.size,
     extras: line.extras.map((e) => extrasById.get(e.id) ?? e),
   }))
-  const total = sumMoney(lines.map((line) => unitPrice(line) * line.quantity))
+  const discounts = menu.discounts.filter((d) => d.available)
+  const discount = discounts.find((d) => d.id === discountId)
+  const subtotal = sumMoney(lines.map((line) => unitPrice(line) * line.quantity))
+  const discounted = discount ? discountAmount(discount, subtotal) : 0
+  const total = sumMoney([subtotal, -discounted])
+  const isFree = total === 0
   const change = received === '' ? null : sumMoney([Number(received), -total])
 
   function editLines(update: (current: Line[]) => Line[]) {
@@ -188,6 +195,11 @@ export function PointOfSale({
     )
   }
 
+  function clearDiscount() {
+    setDiscountId('')
+    setDiscountNote('')
+  }
+
   function submit() {
     requestId.current ??= crypto.randomUUID()
     const id = requestId.current
@@ -195,9 +207,11 @@ export function PointOfSale({
       try {
         const result = await createOrder({
           requestId: id,
-          paymentMethod: payment,
+          paymentMethod: isFree ? 'cash' : payment,
           customerName: customer,
           expectedTotal: total,
+          discountId: discount?.id ?? null,
+          discountNote: discount ? discountNote : '',
           items: lines.map((line) => ({
             size_id: line.size.id,
             quantity: line.quantity,
@@ -213,6 +227,7 @@ export function PointOfSale({
         setLines([])
         setCustomer('')
         setReceived('')
+        clearDiscount()
         setPayment('cash')
         setMessage({ ok: true, text: `Pedido #${result.data} registrado`, order: result.data })
       } catch {
@@ -313,7 +328,10 @@ export function PointOfSale({
           <h2 className="text-lg font-bold">Pedido actual</h2>
           {lines.length > 0 && (
             <button
-              onClick={() => editLines(() => [])}
+              onClick={() => {
+                editLines(() => [])
+                clearDiscount()
+              }}
               disabled={pending}
               className="min-h-11 text-sm text-red-700 underline disabled:opacity-50"
             >
@@ -388,24 +406,66 @@ export function PointOfSale({
 
         {lines.length > 0 && (
           <fieldset disabled={pending} className="space-y-3 border-t border-stone-200 p-4">
-            <div className="grid grid-cols-[1fr_1fr_1.25fr] gap-2" role="group" aria-label="Forma de pago">
-              {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => (
-                <button
-                  key={method}
-                  type="button"
-                  aria-pressed={payment === method}
-                  onClick={() => {
+            {discounts.length > 0 && (
+              <div className={`grid gap-2 ${discount ? 'grid-cols-2' : ''}`}>
+                <select
+                  aria-label="Descuento"
+                  value={discount?.id ?? ''}
+                  onChange={(e) => {
                     requestId.current = null
-                    setPayment(method)
+                    setDiscountId(e.target.value)
                   }}
-                  className={`${choiceClass(payment === method)} px-1`}
+                  className={FIELD}
                 >
-                  {PAYMENT_LABELS[method]}
-                </button>
-              ))}
-            </div>
+                  <option value="">Sin descuento</option>
+                  {discounts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name} ({d.kind === 'percent' ? `${d.value}%` : money(d.value)})
+                    </option>
+                  ))}
+                </select>
+                {discount && (
+                  <input
+                    aria-label="Motivo del descuento"
+                    value={discountNote}
+                    onChange={(e) => {
+                      requestId.current = null
+                      setDiscountNote(e.target.value)
+                    }}
+                    maxLength={200}
+                    placeholder="Motivo (opcional)"
+                    className={FIELD}
+                  />
+                )}
+              </div>
+            )}
+            {discount && (
+              <p className="flex justify-between text-sm">
+                <span>Subtotal {money(subtotal)}</span>
+                <span className="font-semibold">Descuento −{money(discounted)}</span>
+              </p>
+            )}
 
-            <div className={`grid gap-2 ${payment === 'cash' ? 'grid-cols-2' : ''}`}>
+            {!isFree && (
+              <div className="grid grid-cols-[1fr_1fr_1.25fr] gap-2" role="group" aria-label="Forma de pago">
+                {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    aria-pressed={payment === method}
+                    onClick={() => {
+                      requestId.current = null
+                      setPayment(method)
+                    }}
+                    className={`${choiceClass(payment === method)} px-1`}
+                  >
+                    {PAYMENT_LABELS[method]}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className={`grid gap-2 ${payment === 'cash' && !isFree ? 'grid-cols-2' : ''}`}>
               <label className="text-sm font-medium">
                 Cliente
                 <input
@@ -419,7 +479,7 @@ export function PointOfSale({
                   className={`${FIELD} mt-1`}
                 />
               </label>
-              {payment === 'cash' && (
+              {payment === 'cash' && !isFree && (
                 <label className="text-sm font-medium">
                   Recibido (Q)
                   <input
@@ -436,7 +496,7 @@ export function PointOfSale({
               )}
             </div>
 
-            {payment === 'cash' && change !== null && (
+            {payment === 'cash' && !isFree && change !== null && (
               <p className={`text-right font-semibold ${change < 0 ? 'text-red-700' : ''}`}>
                 {change < 0 ? `Faltan ${money(-change)}` : `Cambio: ${money(change)}`}
               </p>
@@ -447,7 +507,7 @@ export function PointOfSale({
               disabled={!registerOpen}
               className="min-h-14 w-full bg-ink px-5 text-lg font-bold text-paper hover:bg-moss-dark disabled:cursor-not-allowed disabled:bg-stone-300"
             >
-              {pending ? 'Registrando...' : `Cobrar ${money(total)}`}
+              {pending ? 'Registrando...' : isFree ? 'Registrar sin cobro' : `Cobrar ${money(total)}`}
             </button>
           </fieldset>
         )}

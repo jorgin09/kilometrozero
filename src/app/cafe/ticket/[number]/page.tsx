@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { PrintButton } from '@/components/cafe/PrintButton'
 import { getTicket } from '@/lib/cafe/dal'
-import { formatTicketDate, money, PAYMENT_LABELS, sumMoney } from '@/lib/cafe/format'
+import { formatTicketDate, money, paymentLabel, sumMoney } from '@/lib/cafe/format'
 
 export const metadata: Metadata = {
   title: 'Ticket · Café KM0',
@@ -56,13 +56,25 @@ export default async function CafeTicketPage({ params }: { params: Promise<{ num
           ))}
         </ul>
 
+        {order.discount_name && (
+          <>
+            <p className="flex justify-between">
+              <span>Subtotal</span>
+              <span>{money(sumMoney([order.total, order.discount_amount]))}</span>
+            </p>
+            <p className="flex justify-between gap-2">
+              <span className="min-w-0 break-words">{order.discount_name}</span>
+              <span className="shrink-0">−{money(order.discount_amount)}</span>
+            </p>
+          </>
+        )}
         <p className="flex justify-between text-[16px] font-extrabold">
           <span>TOTAL</span>
           <span>{money(order.total)}</span>
         </p>
         <p className="flex justify-between">
           <span>Pago</span>
-          <span>{PAYMENT_LABELS[order.payment_method]}</span>
+          <span>{paymentLabel(order)}</span>
         </p>
 
         <footer className="mt-4 text-center">

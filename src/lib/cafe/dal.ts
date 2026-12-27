@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/server'
 import { dayRange, today } from './format'
 import type {
   CafeMenu,
+  CafeMovement,
   CafeOrder,
   CafeReport,
   CafeShift,
@@ -16,6 +17,7 @@ import type {
 
 const ORDER_SELECT = `
   id, number, status, payment_method, total, customer_name,
+  discount_name, discount_note, discount_amount,
   created_by_name, created_at, cancelled_by_name,
   items:cafe_order_items(
     id, product_name, size_name, extras, notes, unit_price, quantity, position
@@ -60,7 +62,7 @@ export async function getMenu(): Promise<CafeMenu> {
   await requireStaff()
   const supabase = await createClient()
 
-  const [categories, products, extras] = await Promise.all([
+  const [categories, products, extras, discounts] = await Promise.all([
     supabase.from('cafe_categories').select('id, name, position').order('position').order('name'),
     supabase
       .from('cafe_products')
@@ -69,9 +71,13 @@ export async function getMenu(): Promise<CafeMenu> {
       )
       .order('name'),
     supabase.from('cafe_extras').select('id, name, price, available').order('name'),
+    supabase
+      .from('cafe_discounts')
+      .select('id, name, kind, value, owner_only, available')
+      .order('name'),
   ])
 
-  const error = categories.error ?? products.error ?? extras.error
+  const error = categories.error ?? products.error ?? extras.error ?? discounts.error
   if (error) throw new Error(`No se pudo cargar el menú: ${error.message}`)
 
   return {
@@ -81,6 +87,7 @@ export async function getMenu(): Promise<CafeMenu> {
       sizes: product.sizes.sort((a, b) => a.position - b.position),
     })),
     extras: extras.data!,
+    discounts: discounts.data!,
   }
 }
 
@@ -118,20 +125,22 @@ export async function getBoard() {
   return { open: sortItems(open.data!), delivered: sortItems(delivered.data!) }
 }
 
-export async function getSales(date: string): Promise<CafeOrder[]> {
+// Ventas entre dos fechas, ambas incluidas
+export async function getSales(from: string, to = from): Promise<CafeOrder[]> {
   await requireOwner()
   const supabase = await createClient()
-  const { start, end } = dayRange(date)
+  const { start } = dayRange(from)
+  const { end } = dayRange(to)
   const orders: CafeOrder[] = []
 
-  for (let from = 0; ; from += PAGE_SIZE) {
+  for (let offset = 0; ; offset += PAGE_SIZE) {
     const { data, error } = await supabase
       .from('cafe_orders')
       .select(ORDER_SELECT)
       .gte('created_at', start)
       .lt('created_at', end)
       .order('number', { ascending: false })
-      .range(from, from + PAGE_SIZE - 1)
+      .range(offset, offset + PAGE_SIZE - 1)
 
     if (error) throw new Error(`No se pudieron cargar las ventas: ${error.message}`)
     orders.push(...sortItems(data))
@@ -188,6 +197,46 @@ export async function getCashRegister() {
     open: open.data ? sortMovements(open.data as CafeShift) : null,
     closed: (closed.data as CafeShift[]).map(sortMovements),
     expectedCash: cash.data === null ? null : Number(cash.data),
+  }
+}
+
+// Todo lo que lleva el archivo de Excel para el contador
+export async function getAccounting(from: string, to: string) {
+  await requireOwner()
+  const supabase = await createClient()
+  const { start } = dayRange(from)
+  const { end } = dayRange(to)
+
+  async function readAll(table: string, select: string, dateColumn: string) {
+    const rows: unknown[] = []
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const { data, error } = await supabase
+        .from(table)
+        .select(select)
+        .gte(dateColumn, start)
+        .lt(dateColumn, end)
+        .order(dateColumn)
+        .order('id')
+        .range(offset, offset + PAGE_SIZE - 1)
+      if (error) throw new Error(`No se pudo preparar el archivo: ${error.message}`)
+      rows.push(...data)
+      if (data.length < PAGE_SIZE) return rows
+    }
+  }
+
+  const [orders, shifts, movements] = await Promise.all([
+    getSales(from, to),
+    readAll('cafe_shifts', SHIFT_SELECT, 'closed_at'),
+    readAll(
+      'cafe_cash_movements',
+      'id, kind, amount, description, created_by_name, created_at',
+      'created_at'
+    ),
+  ])
+  return {
+    orders: orders.reverse(), // del más antiguo al más reciente
+    shifts: shifts as CafeShift[],
+    movements: movements as CafeMovement[],
   }
 }
 

@@ -62,8 +62,9 @@ Abre [http://localhost:3000](http://localhost:3000).
 Punto de venta, pedidos, caja, ventas, reportes y menú del café, en `/cafe`. Tiene login
 propio y no depende de `COMING_SOON`.
 
-1. En Supabase, ve a **SQL Editor** y ejecuta todo el contenido de `schema-cafe.sql` y
-   después el de `schema-cafe-caja.sql` (una sola vez cada uno; no modifican las
+1. En Supabase, ve a **SQL Editor** y ejecuta todo el contenido de estos archivos, en
+   este orden: `schema-cafe.sql`, `schema-cafe-caja.sql`, `schema-cafe-descuentos.sql`,
+   `schema-cafe-inventario.sql` y `schema-cafe-compras.sql` (una sola vez cada uno; no modifican las
    tablas de la tienda).
 2. Crea el acceso del dueño. El script muestra su contraseña una sola vez:
    ```bash
@@ -74,6 +75,12 @@ propio y no depende de `COMING_SOON`.
 5. Agrega a los baristas en `/cafe/personal`.
 6. El menú público está en `/menu` y se actualiza al editar el del café. Imprime su código
    QR para las mesas desde **Menú → Imprimir QR**.
+7. Los descuentos y cortesías se crean en `/cafe/menu`. Cada uno indica si lo pueden usar los
+   baristas.
+8. En `/cafe/reportes`, **Descargar Excel** baja ventas, productos, cierres y movimientos de
+   caja del periodo.
+9. En `/cafe/inventario` están las existencias, recetas, compras y proveedores. Cada venta
+   descuenta los ingredientes de su receta; lo que no tiene receta no descuenta nada.
 
 | | Dueño | Barista |
 |---|---|---|
@@ -82,6 +89,7 @@ propio y no depende de `COMING_SOON`.
 | Ver el efectivo esperado antes de cerrar | Sí | No |
 | Editar menú y precios | Sí | No |
 | Administrar al personal | Sí | No |
+| Inventario, recetas, compras y proveedores | Sí | No |
 | Ver ventas y reportes, anular pedidos | Sí | No |
 
 El ticket se adapta a papel de 58 mm, 80 mm u hoja normal: elige el tamaño del papel en el
@@ -124,6 +132,9 @@ src/
 schema-carreras.sql             Carreras virtuales: eventos, inscripciones y pagos
 schema-cafe.sql                 Tablas, permisos y funciones del café
 schema-cafe-caja.sql            Caja y reportes del café
+schema-cafe-descuentos.sql      Descuentos y cortesías del café
+schema-cafe-inventario.sql      Inventario y recetas del café
+schema-cafe-compras.sql         Proveedores y compras del café
 schema.sql                      Esquema de base de datos + RLS + datos de ejemplo
 ```
 

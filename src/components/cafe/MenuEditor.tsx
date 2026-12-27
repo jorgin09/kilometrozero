@@ -1,39 +1,26 @@
 'use client'
 
-import { useState, useTransition } from 'react'
-import { deleteMenuItem, saveCategory, saveExtra, saveProduct } from '@/lib/cafe/actions'
+import { useState } from 'react'
+import {
+  deleteMenuItem,
+  saveCategory,
+  saveDiscount,
+  saveExtra,
+  saveProduct,
+} from '@/lib/cafe/actions'
 import { money } from '@/lib/cafe/format'
 import type {
-  ActionResult,
   CafeCategory,
+  CafeDiscount,
   CafeExtra,
   CafeMenu,
   CafeProduct,
 } from '@/lib/cafe/types'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON, TITLE } from './styles'
+import { useAction } from './useAction'
 
 const CHECKBOX = 'h-5 w-5 accent-moss-dark'
 const LINK_BUTTON = 'min-h-11 px-1 text-sm underline disabled:opacity-50'
-
-// Ejecuta una acción mostrando el estado de carga y el error, si lo hay
-function useAction() {
-  const [pending, startTransition] = useTransition()
-  const [error, setError] = useState<string | null>(null)
-
-  function run(action: () => Promise<ActionResult>, onSuccess?: () => void) {
-    startTransition(async () => {
-      try {
-        const result = await action()
-        setError(result.ok ? null : result.error)
-        if (result.ok) onSuccess?.()
-      } catch {
-        setError('No hay conexión. Intenta de nuevo.')
-      }
-    })
-  }
-
-  return { pending, error, run }
-}
 
 function ErrorText({ children }: { children: string | null }) {
   if (!children) return null
@@ -406,6 +393,121 @@ function ExtraForm({ extra }: { extra: CafeExtra | null }) {
   )
 }
 
+function DiscountForm({ discount }: { discount: CafeDiscount | null }) {
+  const { pending, error, run } = useAction()
+  const [name, setName] = useState(discount?.name ?? '')
+  const [kind, setKind] = useState<CafeDiscount['kind']>(discount?.kind ?? 'percent')
+  const [value, setValue] = useState(discount ? String(discount.value) : '')
+  const [baristas, setBaristas] = useState(discount ? !discount.owner_only : false)
+  const [available, setAvailable] = useState(discount?.available ?? true)
+  const changed =
+    !discount ||
+    name !== discount.name ||
+    kind !== discount.kind ||
+    Number(value) !== discount.value ||
+    baristas === discount.owner_only ||
+    available !== discount.available
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        run(
+          () =>
+            saveDiscount(discount?.id ?? null, {
+              name,
+              kind,
+              value: Number(value),
+              owner_only: !baristas,
+              available,
+            }),
+          () => {
+            if (!discount) {
+              setName('')
+              setValue('')
+              setBaristas(false)
+            }
+          }
+        )
+      }}
+      className="py-3"
+    >
+      <input
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        required
+        placeholder="Cortesía"
+        aria-label="Nombre del descuento"
+        className={FIELD}
+      />
+      <div className="mt-2 flex gap-2">
+        <select
+          value={kind}
+          onChange={(e) => setKind(e.target.value as CafeDiscount['kind'])}
+          aria-label="Tipo de descuento"
+          className={FIELD}
+        >
+          <option value="percent">Porcentaje</option>
+          <option value="amount">Quetzales</option>
+        </select>
+        <input
+          type="number"
+          inputMode="decimal"
+          min={kind === 'percent' ? 1 : 0.01}
+          max={kind === 'percent' ? 100 : undefined}
+          step={kind === 'percent' ? 1 : 0.01}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          required
+          placeholder={kind === 'percent' ? '%' : 'Q'}
+          aria-label="Valor del descuento"
+          className={`${FIELD} max-w-24`}
+        />
+      </div>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={baristas}
+          onChange={(e) => setBaristas(e.target.checked)}
+          className={CHECKBOX}
+        />
+        Los baristas lo pueden usar
+      </label>
+      <div className="flex items-center gap-4 text-sm">
+        {discount && (
+          <label className="mr-auto flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox"
+              checked={available}
+              onChange={(e) => setAvailable(e.target.checked)}
+              className={CHECKBOX}
+            />
+            Disponible
+          </label>
+        )}
+        <button disabled={pending || !changed} className={LINK_BUTTON}>
+          {discount ? 'Guardar' : 'Agregar descuento'}
+        </button>
+        {discount && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => {
+              if (confirm(`¿Eliminar el descuento "${discount.name}"?`)) {
+                run(() => deleteMenuItem('discount', discount.id))
+              }
+            }}
+            className={`${LINK_BUTTON} text-red-700`}
+          >
+            Eliminar
+          </button>
+        )}
+      </div>
+      <ErrorText>{error}</ErrorText>
+    </form>
+  )
+}
+
 export function MenuEditor({ menu }: { menu: CafeMenu }) {
   // id del producto que se edita, 'new' para uno nuevo
   const [editing, setEditing] = useState<string | null>(null)
@@ -485,6 +587,16 @@ export function MenuEditor({ menu }: { menu: CafeMenu }) {
                 <ExtraForm key={extra.id} extra={extra} />
               ))}
               <ExtraForm extra={null} />
+            </div>
+          </section>
+          <section>
+            <h2 className="font-semibold">Descuentos y cortesías</h2>
+            <p className="text-sm text-stone-600">Una cortesía es un descuento del 100%.</p>
+            <div className="mt-2 divide-y divide-stone-200 border border-stone-300 bg-white px-3">
+              {menu.discounts.map((discount) => (
+                <DiscountForm key={discount.id} discount={discount} />
+              ))}
+              <DiscountForm discount={null} />
             </div>
           </section>
         </aside>

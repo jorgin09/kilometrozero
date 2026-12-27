@@ -10,6 +10,7 @@ const LINKS = [
   { href: '/cafe/ventas', label: 'Ventas', ownerOnly: true },
   { href: '/cafe/reportes', label: 'Reportes', ownerOnly: true },
   { href: '/cafe/menu', label: 'Menú', ownerOnly: true },
+  { href: '/cafe/inventario', label: 'Inventario', ownerOnly: true },
   { href: '/cafe/personal', label: 'Personal', ownerOnly: true },
 ]
 
@@ -19,7 +20,8 @@ export function CafeNav({ isOwner }: { isOwner: boolean }) {
   return (
     <nav className="order-last -mx-3 flex w-[calc(100%+1.5rem)] overflow-x-auto font-semibold md:mx-0 lg:gap-1 md:order-none md:h-full md:w-auto">
       {LINKS.filter((link) => isOwner || !link.ownerOnly).map((link) => {
-        const active = pathname === link.href
+        const active =
+          pathname === link.href || (link.href !== '/cafe' && pathname.startsWith(`${link.href}/`))
         return (
           <Link
             key={link.href}

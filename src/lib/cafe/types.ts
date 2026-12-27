@@ -37,10 +37,21 @@ export interface CafeExtra {
   available: boolean
 }
 
+// owner_only: el barista no lo ve ni lo puede aplicar
+export interface CafeDiscount {
+  id: string
+  name: string
+  kind: 'percent' | 'amount'
+  value: number
+  owner_only: boolean
+  available: boolean
+}
+
 export interface CafeMenu {
   categories: CafeCategory[]
   products: CafeProduct[]
   extras: CafeExtra[]
+  discounts: CafeDiscount[]
 }
 
 export interface CafeOrderItem {
@@ -59,7 +70,10 @@ export interface CafeOrder {
   number: number
   status: OrderStatus
   payment_method: PaymentMethod
-  total: number
+  total: number // ya con el descuento restado
+  discount_name: string | null
+  discount_note: string | null
+  discount_amount: number
   customer_name: string | null
   created_by_name: string
   created_at: string
@@ -72,6 +86,8 @@ export interface NewOrder {
   paymentMethod: PaymentMethod
   customerName: string
   expectedTotal: number
+  discountId: string | null
+  discountNote: string
   items: {
     size_id: string
     quantity: number
@@ -121,6 +137,7 @@ export interface CafeReport {
   orders: number
   total: number
   expenses: number
+  discounts: { name: string; orders: number; total: number }[]
   by_day: { day: string; orders: number; total: number }[]
   by_hour: { hour: number; orders: number; total: number }[]
   products: { name: string; quantity: number; total: number }[]
@@ -129,4 +146,75 @@ export interface CafeReport {
 export interface CafeStaffMember extends CafeStaff {
   active: boolean
   email: string
+}
+
+export type StockUnit = 'g' | 'ml' | 'unidad'
+export type StockAdjustment = 'waste' | 'count'
+export type StockMovementKind = StockAdjustment | 'purchase'
+
+export interface CafeIngredient {
+  id: string
+  name: string
+  unit: StockUnit
+  stock: number
+  min_stock: number
+  cost: number // por unidad
+}
+
+// Pertenece a un tamaño o a un extra, nunca a los dos
+export interface CafeRecipeItem {
+  size_id: string | null
+  extra_id: string | null
+  ingredient_id: string
+  quantity: number
+}
+
+export interface CafeStockMovement {
+  id: string
+  ingredient_id: string
+  kind: StockMovementKind
+  quantity: number
+  note: string | null
+  created_by_name: string
+  created_at: string
+}
+
+export interface CafeSupplier {
+  id: string
+  name: string
+  phone: string | null
+  note: string | null
+}
+
+// register: efectivo de la caja. other: banco u otro. pending: por pagar.
+export type PurchasePayment = 'register' | 'other' | 'pending'
+
+export interface CafePurchase {
+  id: string
+  number: number
+  supplier_id: string | null
+  supplier_name: string
+  purchased_on: string
+  document: string | null
+  payment: PurchasePayment
+  total: number
+  created_by_name: string
+  cancelled_at: string | null
+  items: {
+    id: string
+    ingredient_name: string
+    unit: StockUnit
+    quantity: number
+    cost: number
+    position: number
+  }[]
+}
+
+export interface NewPurchase {
+  requestId: string
+  supplierId: string
+  purchasedOn: string
+  document: string
+  payment: PurchasePayment
+  items: { ingredient_id: string; quantity: number; cost: number }[]
 }
