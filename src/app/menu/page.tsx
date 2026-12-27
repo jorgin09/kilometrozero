@@ -19,10 +19,10 @@ export default async function MenuPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 pt-8">
       <Image
-        src="/logo-km0-final.png"
-        alt="Kilómetro Zero — Adventure"
-        width={803}
-        height={423}
+        src="/logo-km0-coffee.png"
+        alt="KM0 Coffee"
+        width={900}
+        height={606}
         priority
         className="mx-auto h-auto w-48"
       />
