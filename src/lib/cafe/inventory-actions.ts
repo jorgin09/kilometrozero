@@ -3,7 +3,7 @@
 import { refresh } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getStaff } from './dal'
-import type { ActionResult, NewPurchase, StockAdjustment, StockUnit } from './types'
+import type { ActionResult, CafeSupplier, NewLoss, NewPurchase, StockUnit } from './types'
 
 const OWNER_ONLY = { ok: false as const, error: 'Solo el dueño puede cambiar el inventario.' }
 
@@ -54,20 +54,18 @@ export async function deleteIngredient(id: string): Promise<ActionResult> {
   })
 }
 
-export async function moveStock(
-  id: string,
-  input: { kind: StockAdjustment; quantity: number; note: string }
-): Promise<ActionResult> {
+// Corrige la existencia con lo que hay de verdad
+export async function countStock(id: string, quantity: number, note: string): Promise<ActionResult> {
   if (!(await isOwner())) return OWNER_ONLY
   const supabase = await createClient()
   const { error } = await supabase.rpc('cafe_move_stock', {
     p_ingredient_id: id,
-    p_kind: input.kind,
-    p_quantity: input.quantity,
-    p_total_cost: null, // las compras se registran con savePurchase
-    p_note: input.note,
+    p_kind: 'count',
+    p_quantity: quantity,
+    p_total_cost: null,
+    p_note: note,
   })
-  return finish(error, 'No se pudo registrar el movimiento.')
+  return finish(error, 'No se pudo registrar el conteo.')
 }
 
 export async function saveRecipe(
@@ -86,13 +84,27 @@ export async function saveRecipe(
 
 export async function saveSupplier(
   id: string | null,
-  input: { name: string; phone: string; note: string }
+  input: { [K in Exclude<keyof CafeSupplier, 'id' | 'credit_days'>]: string } & {
+    credit_days: number | null
+  }
 ): Promise<ActionResult> {
   if (!(await isOwner())) return OWNER_ONLY
   const name = input.name.trim()
   if (!name) return { ok: false, error: 'Escribe el nombre del proveedor.' }
+  const days = input.credit_days
+  if (days !== null && !(Number.isInteger(days) && days >= 1 && days <= 365)) {
+    return { ok: false, error: 'Los días de crédito van de 1 a 365.' }
+  }
   const supabase = await createClient()
-  const values = { name, phone: input.phone.trim() || null, note: input.note.trim() || null }
+  const values = {
+    name,
+    contact: input.contact.trim() || null,
+    phone: input.phone.trim() || null,
+    tax_id: input.tax_id.trim() || null,
+    payment_info: input.payment_info.trim() || null,
+    credit_days: days,
+    note: input.note.trim() || null,
+  }
   const { error } = id
     ? await supabase.from('cafe_suppliers').update(values).eq('id', id)
     : await supabase.from('cafe_suppliers').insert(values)
@@ -136,4 +148,26 @@ export async function cancelPurchase(id: string): Promise<ActionResult> {
   const supabase = await createClient()
   const { error } = await supabase.rpc('cafe_cancel_purchase', { p_id: id })
   return finish(error, 'No se pudo anular la compra.')
+}
+
+// También la usa el barista, sin autorización
+export async function registerLoss(loss: NewLoss): Promise<ActionResult> {
+  if (!(await getStaff())) return { ok: false, error: 'Tu sesión terminó. Vuelve a entrar.' }
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('cafe_register_loss', {
+    p_request_id: loss.requestId,
+    p_size_id: loss.sizeId,
+    p_ingredient_id: loss.ingredientId,
+    p_quantity: loss.quantity,
+    p_reason: loss.reason,
+    p_note: loss.note,
+  })
+  return finish(error, 'No se pudo registrar la pérdida.')
+}
+
+export async function cancelLoss(id: string): Promise<ActionResult> {
+  if (!(await isOwner())) return OWNER_ONLY
+  const supabase = await createClient()
+  const { error } = await supabase.rpc('cafe_cancel_loss', { p_id: id })
+  return finish(error, 'No se pudo anular la pérdida.')
 }

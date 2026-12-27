@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import { dayRange, today } from './format'
 import type {
+  CafeLoss,
   CafeMenu,
   CafeMovement,
   CafeOrder,
@@ -200,41 +201,53 @@ export async function getCashRegister() {
   }
 }
 
-// Todo lo que lleva el archivo de Excel para el contador
-export async function getAccounting(from: string, to: string) {
-  await requireOwner()
+// Todas las filas entre dos fechas, ambas incluidas, de la más antigua a la más reciente
+async function readAll(table: string, select: string, dateColumn: string, from: string, to: string) {
   const supabase = await createClient()
   const { start } = dayRange(from)
   const { end } = dayRange(to)
-
-  async function readAll(table: string, select: string, dateColumn: string) {
-    const rows: unknown[] = []
-    for (let offset = 0; ; offset += PAGE_SIZE) {
-      const { data, error } = await supabase
-        .from(table)
-        .select(select)
-        .gte(dateColumn, start)
-        .lt(dateColumn, end)
-        .order(dateColumn)
-        .order('id')
-        .range(offset, offset + PAGE_SIZE - 1)
-      if (error) throw new Error(`No se pudo preparar el archivo: ${error.message}`)
-      rows.push(...data)
-      if (data.length < PAGE_SIZE) return rows
-    }
+  const rows: unknown[] = []
+  for (let offset = 0; ; offset += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(table)
+      .select(select)
+      .gte(dateColumn, start)
+      .lt(dateColumn, end)
+      .order(dateColumn)
+      .order('id')
+      .range(offset, offset + PAGE_SIZE - 1)
+    if (error) throw new Error(`No se pudieron cargar los datos: ${error.message}`)
+    rows.push(...data)
+    if (data.length < PAGE_SIZE) return rows
   }
+}
 
-  const [orders, shifts, movements] = await Promise.all([
+export const LOSS_SELECT =
+  'id, item_name, unit, quantity, reason, note, cost, created_by_name, created_at, cancelled_by_name, cancelled_at'
+
+export async function getLosses(from: string, to: string): Promise<CafeLoss[]> {
+  await requireOwner()
+  return (await readAll('cafe_losses', LOSS_SELECT, 'created_at', from, to)) as CafeLoss[]
+}
+
+// Todo lo que lleva el archivo de Excel para el contador
+export async function getAccounting(from: string, to: string) {
+  await requireOwner()
+  const [orders, losses, shifts, movements] = await Promise.all([
     getSales(from, to),
-    readAll('cafe_shifts', SHIFT_SELECT, 'closed_at'),
+    getLosses(from, to),
+    readAll('cafe_shifts', SHIFT_SELECT, 'closed_at', from, to),
     readAll(
       'cafe_cash_movements',
       'id, kind, amount, description, created_by_name, created_at',
-      'created_at'
+      'created_at',
+      from,
+      to
     ),
   ])
   return {
     orders: orders.reverse(), // del más antiguo al más reciente
+    losses,
     shifts: shifts as CafeShift[],
     movements: movements as CafeMovement[],
   }

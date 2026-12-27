@@ -1,17 +1,19 @@
 import Link from 'next/link'
 import { BarChart } from '@/components/cafe/BarChart'
 import { FIELD, SECONDARY_BUTTON, TITLE } from '@/components/cafe/styles'
-import { getReport, requireOwner } from '@/lib/cafe/dal'
+import { getLosses, getReport, requireOwner } from '@/lib/cafe/dal'
 import {
   addDays,
   daysBetween,
   formatDay,
   isValidDate,
+  LOSS_REASONS,
   MAX_REPORT_DAYS,
   money,
   sumMoney,
   today,
 } from '@/lib/cafe/format'
+import type { LossReason } from '@/lib/cafe/types'
 
 type Param = string | string[] | undefined
 
@@ -46,7 +48,14 @@ export default async function CafeReportesPage({
     }
   }
 
-  const report = await getReport(from, to)
+  const [report, allLosses] = await Promise.all([getReport(from, to), getLosses(from, to)])
+  const losses = allLosses.filter((l) => !l.cancelled_at)
+  const lossCost = (rows: typeof losses) => sumMoney(rows.map((l) => l.cost ?? 0))
+  const lossesByReason = (Object.keys(LOSS_REASONS) as LossReason[])
+    .map((reason) => ({ reason, rows: losses.filter((l) => l.reason === reason) }))
+    .filter((r) => r.rows.length > 0)
+    .sort((a, b) => lossCost(b.rows) - lossCost(a.rows))
+  const unknownCost = losses.filter((l) => l.cost === null).length
   const activeHours = report.by_hour.filter((h) => h.orders > 0).map((h) => h.hour)
   const hours = report.by_hour.filter(
     (h) => h.hour >= Math.min(...activeHours) && h.hour <= Math.max(...activeHours)
@@ -102,7 +111,7 @@ export default async function CafeReportesPage({
         </p>
       )}
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
+      <dl className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         <div className="bg-ink p-4 text-paper">
           <dt className="text-sm text-paper/70">Ventas</dt>
           <dd className="mt-1 text-2xl font-bold">{money(report.total)}</dd>
@@ -115,6 +124,7 @@ export default async function CafeReportesPage({
           },
           { label: 'Descuentos', value: money(sumMoney(report.discounts.map((d) => d.total))) },
           { label: 'Gastos de caja', value: money(report.expenses) },
+          { label: 'Pérdidas', value: money(lossCost(losses)) },
         ].map((stat) => (
           <div key={stat.label} className="border border-stone-300 bg-white p-4">
             <dt className="text-sm text-stone-600">{stat.label}</dt>
@@ -212,6 +222,35 @@ export default async function CafeReportesPage({
             </section>
           )}
         </div>
+      )}
+
+      {losses.length > 0 && (
+        <section className="mt-4 border border-stone-300 bg-white p-4">
+          <h2 className="text-lg font-bold">Pérdidas</h2>
+          <p className="text-sm text-stone-600">
+            Al costo de los ingredientes, no al precio de venta.
+            {unknownCost > 0 &&
+              ` ${unknownCost} sin costo conocido: falta la receta o una compra.`}
+          </p>
+          <table className="mt-2 w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-stone-300">
+                <th className="py-2 font-semibold">Motivo</th>
+                <th className="py-2 text-right font-semibold">Registros</th>
+                <th className="py-2 text-right font-semibold">Costo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lossesByReason.map(({ reason, rows }) => (
+                <tr key={reason} className="border-b border-stone-100">
+                  <td className="py-3 pr-4 font-medium">{LOSS_REASONS[reason]}</td>
+                  <td className="py-3 text-right tabular-nums">{rows.length}</td>
+                  <td className="py-3 text-right tabular-nums">{money(lossCost(rows))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
       )}
     </div>
   )

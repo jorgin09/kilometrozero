@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { addStaff, resetStaffPassword, updateStaff } from '@/lib/cafe/staff-actions'
 import type { CafeRole, CafeStaffMember } from '@/lib/cafe/types'
+import { RowMenu } from './RowMenu'
 import { FIELD, PRIMARY_BUTTON, TITLE } from './styles'
 
 const ROLE_LABELS: Record<CafeRole, string> = { barista: 'Barista', owner: 'Dueño' }
@@ -21,6 +22,7 @@ function StaffRow({
 }) {
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+  const otherRole: CafeRole = member.role === 'owner' ? 'barista' : 'owner'
 
   function save(values: Partial<{ name: string; role: CafeRole; active: boolean }>) {
     startTransition(async () => {
@@ -54,7 +56,7 @@ function StaffRow({
 
   return (
     <li className="p-4">
-      <div className="flex flex-wrap items-center justify-between gap-x-6">
+      <div className="flex items-center justify-between gap-x-6">
         <div className="min-w-0">
           <p className="font-semibold">
             {member.name}
@@ -65,48 +67,45 @@ function StaffRow({
             {ROLE_LABELS[member.role]} · {member.email}
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-5">
-          <button
-            disabled={pending}
-            onClick={() => {
-              const name = prompt('Nombre', member.name)
-              if (name !== null) save({ name })
-            }}
-            className={LINK_BUTTON}
-          >
-            Renombrar
-          </button>
-          <button disabled={pending} onClick={resetPassword} className={LINK_BUTTON}>
-            Nueva contraseña
-          </button>
-          {!isSelf && (
-            <>
-              <button
-                disabled={pending}
-                onClick={() => {
-                  const role = member.role === 'owner' ? 'barista' : 'owner'
-                  if (confirm(`¿Cambiar a ${member.name} a ${ROLE_LABELS[role].toLowerCase()}?`)) {
-                    save({ role })
-                  }
-                }}
-                className={LINK_BUTTON}
-              >
-                Hacer {member.role === 'owner' ? 'barista' : 'dueño'}
-              </button>
-              <button
-                disabled={pending}
-                onClick={() => {
-                  if (!member.active || confirm(`¿Quitar el acceso a ${member.name}?`)) {
-                    save({ active: !member.active })
-                  }
-                }}
-                className={`${LINK_BUTTON} ${member.active ? 'text-red-700' : ''}`}
-              >
-                {member.active ? 'Quitar acceso' : 'Devolver acceso'}
-              </button>
-            </>
-          )}
-        </div>
+        <RowMenu
+          name={member.name}
+          disabled={pending}
+          actions={[
+            {
+              label: 'Renombrar',
+              onSelect: () => {
+                const name = prompt('Nombre', member.name)
+                if (name !== null) save({ name })
+              },
+            },
+            { label: 'Nueva contraseña', onSelect: resetPassword },
+            ...(isSelf
+              ? []
+              : [
+                  {
+                    label: `Hacer ${ROLE_LABELS[otherRole].toLowerCase()}`,
+                    onSelect: () => {
+                      if (
+                        confirm(
+                          `¿Cambiar a ${member.name} a ${ROLE_LABELS[otherRole].toLowerCase()}?`
+                        )
+                      ) {
+                        save({ role: otherRole })
+                      }
+                    },
+                  },
+                  {
+                    label: member.active ? 'Quitar acceso' : 'Devolver acceso',
+                    danger: member.active,
+                    onSelect: () => {
+                      if (!member.active || confirm(`¿Quitar el acceso a ${member.name}?`)) {
+                        save({ active: !member.active })
+                      }
+                    },
+                  },
+                ]),
+          ]}
+        />
       </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">

@@ -149,8 +149,7 @@ export interface CafeStaffMember extends CafeStaff {
 }
 
 export type StockUnit = 'g' | 'ml' | 'unidad'
-export type StockAdjustment = 'waste' | 'count'
-export type StockMovementKind = StockAdjustment | 'purchase'
+export type StockMovementKind = 'purchase' | 'waste' | 'count'
 
 export interface CafeIngredient {
   id: string
@@ -182,7 +181,11 @@ export interface CafeStockMovement {
 export interface CafeSupplier {
   id: string
   name: string
+  contact: string | null
   phone: string | null
+  tax_id: string | null
+  payment_info: string | null
+  credit_days: number | null
   note: string | null
 }
 
@@ -200,8 +203,10 @@ export interface CafePurchase {
   total: number
   created_by_name: string
   cancelled_at: string | null
+  due_on: string | null // solo si está por pagar y el proveedor da crédito
   items: {
     id: string
+    ingredient_id: string | null
     ingredient_name: string
     unit: StockUnit
     quantity: number
@@ -217,4 +222,29 @@ export interface NewPurchase {
   document: string
   payment: PurchasePayment
   items: { ingredient_id: string; quantity: number; cost: number }[]
+}
+
+export type LossReason = 'expired' | 'spilled' | 'badly_made' | 'returned' | 'other'
+
+export interface CafeLoss {
+  id: string
+  item_name: string
+  unit: StockUnit
+  quantity: number
+  reason: LossReason
+  note: string | null
+  cost?: number | null // solo lo recibe el dueño; null si no se sabe
+  created_by_name: string
+  created_at: string
+  cancelled_by_name: string | null
+  cancelled_at: string | null
+}
+
+export interface NewLoss {
+  requestId: string
+  sizeId: string | null
+  ingredientId: string | null
+  quantity: number
+  reason: LossReason
+  note: string
 }

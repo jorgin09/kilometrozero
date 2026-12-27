@@ -1,5 +1,5 @@
 export const FIELD =
-  'block w-full border border-stone-300 bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-moss'
+  'block min-h-[46px] w-full border border-stone-300 bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-moss'
 
 export const PRIMARY_BUTTON =
   'min-h-11 bg-ink px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-paper hover:bg-moss-dark disabled:cursor-not-allowed disabled:bg-stone-300'

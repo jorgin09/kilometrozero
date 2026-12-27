@@ -3,6 +3,7 @@ import { TITLE } from './styles'
 
 const TABS = [
   { href: '/cafe/inventario', label: 'Existencias' },
+  { href: '/cafe/inventario/perdidas', label: 'Pérdidas' },
   { href: '/cafe/inventario/recetas', label: 'Recetas' },
   { href: '/cafe/inventario/compras', label: 'Compras' },
   { href: '/cafe/inventario/proveedores', label: 'Proveedores' },

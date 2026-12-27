@@ -2,27 +2,21 @@
 
 import { useState } from 'react'
 import { formatDateTime, formatQuantity, money } from '@/lib/cafe/format'
-import { deleteIngredient, moveStock, saveIngredient } from '@/lib/cafe/inventory-actions'
+import { countStock, deleteIngredient, saveIngredient } from '@/lib/cafe/inventory-actions'
+import { formatPrice, unitPrice } from '@/lib/cafe/purchases'
 import type {
   CafeIngredient,
   CafeStockMovement,
-  StockAdjustment,
   StockMovementKind,
   StockUnit,
 } from '@/lib/cafe/types'
+import { RowMenu } from './RowMenu'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
-const LINK_BUTTON = 'min-h-11 text-sm underline disabled:opacity-50'
-
-const ADJUSTMENTS: Record<StockAdjustment, { label: string; quantity: string }> = {
-  waste: { label: 'Merma', quantity: 'Cantidad perdida' },
-  count: { label: 'Conteo', quantity: 'Cantidad que hay' },
-}
-
 const MOVEMENT_LABELS: Record<StockMovementKind, string> = {
   purchase: 'Compra',
-  waste: 'Merma',
+  waste: 'Pérdida',
   count: 'Conteo',
 }
 
@@ -43,15 +37,7 @@ function ErrorText({ children }: { children: string | null }) {
   )
 }
 
-function MoveForm({
-  ingredient,
-  kind,
-  onDone,
-}: {
-  ingredient: CafeIngredient
-  kind: StockAdjustment
-  onDone: () => void
-}) {
+function CountForm({ ingredient, onDone }: { ingredient: CafeIngredient; onDone: () => void }) {
   const { pending, error, run } = useAction()
   const [quantity, setQuantity] = useState('')
   const [note, setNote] = useState('')
@@ -60,20 +46,12 @@ function MoveForm({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        run(
-          () =>
-            moveStock(ingredient.id, {
-              kind,
-              quantity: Number(quantity),
-              note,
-            }),
-          onDone
-        )
+        run(() => countStock(ingredient.id, Number(quantity), note), onDone)
       }}
       className="mt-3 flex flex-wrap items-end gap-3 border-t border-stone-200 pt-3"
     >
       <label className="w-40 text-sm font-medium">
-        {ADJUSTMENTS[kind].quantity} ({ingredient.unit})
+        Cantidad que hay ({ingredient.unit})
         <input
           autoFocus
           type="number"
@@ -97,7 +75,7 @@ function MoveForm({
         />
       </label>
       <button disabled={pending} className={PRIMARY_BUTTON}>
-        {pending ? 'Guardando...' : `Registrar ${ADJUSTMENTS[kind].label.toLowerCase()}`}
+        {pending ? 'Guardando...' : 'Registrar conteo'}
       </button>
       <button type="button" onClick={onDone} className={SECONDARY_BUTTON}>
         Cancelar
@@ -181,7 +159,7 @@ function IngredientForm({
 
 function IngredientRow({ ingredient: i }: { ingredient: CafeIngredient }) {
   const { pending, error, run } = useAction()
-  const [open, setOpen] = useState<StockAdjustment | 'edit' | null>(null)
+  const [open, setOpen] = useState<'count' | 'edit' | null>(null)
   const close = () => setOpen(null)
 
   if (open === 'edit') {
@@ -195,50 +173,39 @@ function IngredientRow({ ingredient: i }: { ingredient: CafeIngredient }) {
   return (
     <li className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <div className="min-w-44 flex-1">
+        <div className="min-w-32 flex-1">
           <p className="break-words font-semibold">{i.name}</p>
           <p className="text-sm text-stone-600">
-            {/* Por 1000 g o ml: por gramo saldrían fracciones de centavo */}
-            {i.cost > 0 &&
-              (i.unit === 'unidad'
-                ? `${money(i.cost)} c/u`
-                : `${money(i.cost * 1000)} por ${i.unit === 'g' ? 'kg' : 'litro'}`)}
+            {i.cost > 0 && formatPrice(unitPrice(i.cost, i.unit), i.unit)}
             {i.cost > 0 && ' · '}Mínimo {formatQuantity(i.min_stock, i.unit)}
           </p>
         </div>
-        <p className={`text-lg font-bold ${isLow(i) ? 'text-red-700' : ''}`}>
+        <p className={`text-right text-lg font-bold ${isLow(i) ? 'text-red-700' : ''}`}>
           {formatQuantity(i.stock, i.unit)}
-          {isLow(i) && <span className="block text-right text-sm font-semibold">Por comprar</span>}
+          {isLow(i) && <span className="block text-sm font-semibold">Por comprar</span>}
         </p>
-        <div className="flex flex-wrap gap-x-4">
-          {(Object.keys(ADJUSTMENTS) as StockAdjustment[]).map((kind) => (
-            <button
-              key={kind}
-              aria-expanded={open === kind}
-              onClick={() => setOpen(open === kind ? null : kind)}
-              className={LINK_BUTTON}
-            >
-              {ADJUSTMENTS[kind].label}
-            </button>
-          ))}
-          <button onClick={() => setOpen('edit')} className={LINK_BUTTON}>
-            Editar
-          </button>
-          <button
-            disabled={pending}
-            onClick={() => {
-              if (confirm(`¿Eliminar "${i.name}" y su historial de movimientos?`)) {
-                run(() => deleteIngredient(i.id))
-              }
-            }}
-            className={`${LINK_BUTTON} text-red-700`}
-          >
-            Eliminar
-          </button>
-        </div>
+        <RowMenu
+          name={i.name}
+          disabled={pending}
+          actions={[
+            { label: 'Registrar compra', href: `/cafe/inventario/compras?ingrediente=${i.id}` },
+            { label: 'Registrar pérdida', href: `/cafe/inventario/perdidas?ingrediente=${i.id}` },
+            { label: 'Contar existencias', onSelect: () => setOpen('count') },
+            { label: 'Editar', onSelect: () => setOpen('edit') },
+            {
+              label: 'Eliminar',
+              danger: true,
+              onSelect: () => {
+                if (confirm(`¿Eliminar "${i.name}" y su historial de movimientos?`)) {
+                  run(() => deleteIngredient(i.id))
+                }
+              },
+            },
+          ]}
+        />
       </div>
       <ErrorText>{error}</ErrorText>
-      {open && <MoveForm key={open} ingredient={i} kind={open} onDone={close} />}
+      {open && <CountForm ingredient={i} onDone={close} />}
     </li>
   )
 }

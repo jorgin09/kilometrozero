@@ -1,6 +1,7 @@
 import type {
   CafeDiscount,
   CafeOrder,
+  LossReason,
   MovementKind,
   OrderStatus,
   PaymentMethod,
@@ -125,4 +126,27 @@ export function formatTicketDate(iso: string) {
 export function formatQuantity(quantity: number, unit: StockUnit) {
   const number = quantity.toLocaleString('en-US', { maximumFractionDigits: 3 })
   return unit === 'unidad' ? `${number} ${quantity === 1 ? 'unidad' : 'unidades'}` : `${number} ${unit}`
+}
+
+// Se compra en libras o galones, pero el inventario se lleva en gramos y mililitros
+export const PACKAGES: Record<StockUnit, { label: string; factor: number }[]> = {
+  g: [
+    { label: 'kg', factor: 1000 },
+    { label: 'lb', factor: 453.592 },
+    { label: 'g', factor: 1 },
+  ],
+  ml: [
+    { label: 'litros', factor: 1000 },
+    { label: 'galones', factor: 3785.412 },
+    { label: 'ml', factor: 1 },
+  ],
+  unidad: [{ label: 'unidades', factor: 1 }],
+}
+
+export const LOSS_REASONS: Record<LossReason, string> = {
+  spilled: 'Se derramó o se cayó',
+  badly_made: 'Mal preparado',
+  returned: 'Lo devolvió el cliente',
+  expired: 'Vencido o en mal estado',
+  other: 'Otro',
 }

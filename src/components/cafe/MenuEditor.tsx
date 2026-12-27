@@ -16,6 +16,7 @@ import type {
   CafeMenu,
   CafeProduct,
 } from '@/lib/cafe/types'
+import { RowMenu } from './RowMenu'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON, TITLE } from './styles'
 import { useAction } from './useAction'
 
@@ -201,7 +202,7 @@ function ProductRow({ product, onEdit }: { product: CafeProduct; onEdit: () => v
             {product.sizes.map((s) => `${s.name} ${money(s.price)}`).join(' · ')}
           </p>
         </div>
-        <div className="flex gap-4">
+        <div className="flex items-center gap-4">
           <button
             disabled={pending}
             onClick={() =>
@@ -220,20 +221,24 @@ function ProductRow({ product, onEdit }: { product: CafeProduct; onEdit: () => v
           >
             {product.available ? 'Marcar agotado' : 'Volver a vender'}
           </button>
-          <button onClick={onEdit} disabled={pending} className={LINK_BUTTON}>
-            Editar
-          </button>
-          <button
+          <RowMenu
+            name={product.name}
             disabled={pending}
-            onClick={() => {
-              if (confirm(`¿Eliminar "${product.name}" del menú? Las ventas anteriores se conservan.`)) {
-                run(() => deleteMenuItem('product', product.id))
-              }
-            }}
-            className={`${LINK_BUTTON} text-red-700`}
-          >
-            Eliminar
-          </button>
+            actions={[
+              { label: 'Editar', onSelect: onEdit },
+              {
+                label: 'Eliminar',
+                danger: true,
+                onSelect: () => {
+                  if (
+                    confirm(`¿Eliminar "${product.name}" del menú? Las ventas anteriores se conservan.`)
+                  ) {
+                    run(() => deleteMenuItem('product', product.id))
+                  }
+                },
+              },
+            ]}
+          />
         </div>
       </div>
       <ErrorText>{error}</ErrorText>
@@ -248,27 +253,28 @@ function CategoryRow({ category }: { category: CafeCategory }) {
     <div className="mb-2">
       <div className="flex items-center gap-4">
         <h3 className="mr-auto font-semibold">{category.name}</h3>
-        <button
+        <RowMenu
+          name={category.name}
           disabled={pending}
-          onClick={() => {
-            const name = prompt('Nombre de la categoría', category.name)
-            if (name !== null) run(() => saveCategory(category.id, name))
-          }}
-          className={LINK_BUTTON}
-        >
-          Renombrar
-        </button>
-        <button
-          disabled={pending}
-          onClick={() => {
-            if (confirm(`¿Eliminar la categoría "${category.name}"?`)) {
-              run(() => deleteMenuItem('category', category.id))
-            }
-          }}
-          className={`${LINK_BUTTON} text-red-700`}
-        >
-          Eliminar
-        </button>
+          actions={[
+            {
+              label: 'Renombrar',
+              onSelect: () => {
+                const name = prompt('Nombre de la categoría', category.name)
+                if (name !== null) run(() => saveCategory(category.id, name))
+              },
+            },
+            {
+              label: 'Eliminar',
+              danger: true,
+              onSelect: () => {
+                if (confirm(`¿Eliminar la categoría "${category.name}"?`)) {
+                  run(() => deleteMenuItem('category', category.id))
+                }
+              },
+            },
+          ]}
+        />
       </div>
       <ErrorText>{error}</ErrorText>
     </div>

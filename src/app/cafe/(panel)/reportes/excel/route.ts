@@ -3,6 +3,7 @@ import { getAccounting, getStaff } from '@/lib/cafe/dal'
 import {
   daysBetween,
   isValidDate,
+  LOSS_REASONS,
   MAX_REPORT_DAYS,
   MOVEMENT_LABELS,
   paymentLabel,
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     return new NextResponse('Las fechas no son válidas.', { status: 400 })
   }
 
-  const { orders, shifts, movements } = await getAccounting(from, to)
+  const { orders, losses, shifts, movements } = await getAccounting(from, to)
 
   const file = createXlsx([
     {
@@ -126,6 +127,32 @@ export async function GET(request: NextRequest) {
         m.description,
         m.created_by_name,
         m.amount,
+      ]),
+    },
+    {
+      name: 'Pérdidas',
+      columns: [
+        { title: 'Fecha', width: 17 },
+        { title: 'Qué se perdió', width: 26 },
+        { title: 'Cantidad', width: 10 },
+        { title: 'Unidad', width: 10 },
+        { title: 'Motivo', width: 24 },
+        { title: 'Nota', width: 30 },
+        { title: 'Registró', width: 16 },
+        { title: 'Estado', width: 12 },
+        { title: 'Costo', width: 12, money: true },
+      ],
+      // Lo anulado va en cero, igual que en Ventas
+      rows: losses.map((l) => [
+        new Date(l.created_at),
+        l.item_name,
+        l.quantity,
+        l.unit,
+        LOSS_REASONS[l.reason],
+        l.note,
+        l.created_by_name,
+        l.cancelled_at ? 'Anulada' : 'Registrada',
+        l.cancelled_at ? 0 : (l.cost ?? null),
       ]),
     },
   ])

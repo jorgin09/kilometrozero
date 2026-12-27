@@ -1,8 +1,15 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { formatDay, formatQuantity, money, sumMoney } from '@/lib/cafe/format'
+import { formatDay, formatQuantity, money, PACKAGES, sumMoney } from '@/lib/cafe/format'
 import { cancelPurchase, payPurchase, savePurchase } from '@/lib/cafe/inventory-actions'
+import {
+  comparePrices,
+  describeDue,
+  formatPrice,
+  type PriceEntry,
+  unitPrice,
+} from '@/lib/cafe/purchases'
 import type {
   CafeIngredient,
   CafePurchase,
@@ -21,21 +28,6 @@ const PAYMENTS: Record<PurchasePayment, string> = {
   pending: 'Por pagar',
 }
 
-// Se compra en libras o galones, pero el inventario se lleva en gramos y mililitros
-const PACKAGES: Record<StockUnit, { label: string; factor: number }[]> = {
-  g: [
-    { label: 'kg', factor: 1000 },
-    { label: 'lb', factor: 453.592 },
-    { label: 'g', factor: 1 },
-  ],
-  ml: [
-    { label: 'litros', factor: 1000 },
-    { label: 'galones', factor: 3785.412 },
-    { label: 'ml', factor: 1 },
-  ],
-  unidad: [{ label: 'unidades', factor: 1 }],
-}
-
 const newRow = (ingredient = '') => ({
   key: crypto.randomUUID(),
   ingredient,
@@ -44,21 +36,64 @@ const newRow = (ingredient = '') => ({
   cost: '',
 })
 
+// Lo que costó antes, para notar si subió antes de guardar
+function PriceHint({
+  prices,
+  ingredient,
+  supplier,
+  price,
+}: {
+  prices: PriceEntry[]
+  ingredient: CafeIngredient
+  supplier: string
+  price: number
+}) {
+  const options = comparePrices(prices, ingredient.id)
+  const last = options.find((o) => o.supplier_id === supplier)
+  const cheapest = options[0]
+  const unit = ingredient.unit
+  const parts = [
+    last && `Última vez aquí: ${formatPrice(last.price, unit)}`,
+    cheapest &&
+      cheapest.supplier_id !== supplier &&
+      (!last || cheapest.price < last.price) &&
+      `Más barato: ${formatPrice(cheapest.price, unit)} en ${cheapest.supplier_name}`,
+  ].filter(Boolean)
+  const rose = last !== undefined && price > last.price
+  if (parts.length === 0 && price === 0) return null
+  return (
+    <p className="w-full text-sm text-stone-600">
+      {price > 0 && (
+        <strong className={rose ? 'text-red-700' : 'text-ink'}>
+          Ahora: {formatPrice(price, unit)}
+          {rose && ` (subió ${money(price - last.price)})`}
+          {parts.length > 0 && ' · '}
+        </strong>
+      )}
+      {parts.join(' · ')}
+    </p>
+  )
+}
+
 function PurchaseForm({
   suppliers,
   ingredients,
+  prices,
   today,
+  initialSupplier,
   prefill,
   onDone,
 }: {
   suppliers: CafeSupplier[]
   ingredients: CafeIngredient[]
+  prices: PriceEntry[]
   today: string
+  initialSupplier: string
   prefill: string[]
   onDone: () => void
 }) {
   const { pending, error, run } = useAction()
-  const [supplier, setSupplier] = useState('')
+  const [supplier, setSupplier] = useState(initialSupplier)
   const [date, setDate] = useState(today)
   const [document, setDocument] = useState('')
   const [payment, setPayment] = useState<PurchasePayment>('other')
@@ -67,6 +102,11 @@ function PurchaseForm({
   const requestId = useRef<string | null>(null)
   const byId = new Map(ingredients.map((i) => [i.id, i]))
   const total = sumMoney(rows.map((r) => Number(r.cost)))
+  const sold = new Set(prices.filter((p) => p.supplier_id === supplier).map((p) => p.ingredient_id))
+  const groups = [
+    { label: 'Ya le has comprado', items: ingredients.filter((i) => sold.has(i.id)) },
+    { label: 'Otros', items: ingredients.filter((i) => !sold.has(i.id)) },
+  ].filter((g) => g.items.length > 0)
 
   const update = (key: string, values: Partial<(typeof rows)[number]>) =>
     setRows((all) => all.map((r) => (r.key === key ? { ...r, ...values } : r)))
@@ -161,6 +201,7 @@ function PurchaseForm({
         {rows.map((row) => {
           const ingredient = byId.get(row.ingredient)
           const packs = ingredient ? PACKAGES[ingredient.unit] : []
+          const amount = ingredient ? baseQuantity(row, ingredient.unit) : 0
           return (
             <li key={row.key} className="flex flex-wrap items-center gap-2">
               <select
@@ -173,10 +214,14 @@ function PurchaseForm({
                 <option value="" disabled>
                   Ingrediente
                 </option>
-                {ingredients.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name}
-                  </option>
+                {groups.map((g) => (
+                  <optgroup key={g.label} label={g.label}>
+                    {g.items.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </select>
               <input
@@ -227,6 +272,14 @@ function PurchaseForm({
               >
                 Quitar
               </button>
+              {ingredient && supplier && (
+                <PriceHint
+                  prices={prices}
+                  ingredient={ingredient}
+                  supplier={supplier}
+                  price={amount > 0 ? unitPrice(Number(row.cost) / amount, ingredient.unit) : 0}
+                />
+              )}
             </li>
           )
         })}
@@ -260,7 +313,7 @@ function PurchaseForm({
   )
 }
 
-function PurchaseRow({ purchase: p }: { purchase: CafePurchase }) {
+export function PurchaseRow({ purchase: p, today }: { purchase: CafePurchase; today: string }) {
   const { pending, error, run } = useAction()
   const isPending = p.payment === 'pending' && !p.cancelled_at
 
@@ -290,6 +343,7 @@ function PurchaseRow({ purchase: p }: { purchase: CafePurchase }) {
           </p>
           <p className={`text-sm ${isPending ? 'font-semibold text-red-700' : ''}`}>
             {p.cancelled_at ? 'Anulada' : PAYMENTS[p.payment]}
+            {p.due_on && <span className="block">{describeDue(p.due_on, today)}</span>}
           </p>
         </div>
       </div>
@@ -336,19 +390,31 @@ function PurchaseRow({ purchase: p }: { purchase: CafePurchase }) {
 export function Purchases({
   suppliers,
   ingredients,
+  prices,
   pending,
   recent,
   today,
+  initialSupplier,
+  initialIngredient,
 }: {
   suppliers: CafeSupplier[]
   ingredients: CafeIngredient[]
+  prices: PriceEntry[]
   pending: CafePurchase[]
   recent: CafePurchase[]
   today: string
+  initialSupplier: string | null
+  initialIngredient: string | null
 }) {
-  // null: cerrado. Lista de ingredientes con los que empieza la compra.
-  const [prefill, setPrefill] = useState<string[] | null>(null)
   const low = ingredients.filter((i) => i.stock <= i.min_stock)
+  // null: cerrado. Lista de ingredientes con los que empieza la compra.
+  const [prefill, setPrefill] = useState<string[] | null>(() => {
+    if (initialIngredient) return [initialIngredient]
+    if (!initialSupplier) return null
+    const sold = prices.filter((p) => p.supplier_id === initialSupplier).map((p) => p.ingredient_id)
+    return low.filter((i) => sold.includes(i.id)).map((i) => i.id)
+  })
+  const overdue = pending.filter((p) => p.due_on && p.due_on < today)
 
   return (
     <>
@@ -358,6 +424,7 @@ export function Purchases({
           <strong className={pending.length > 0 ? 'text-red-700' : ''}>
             {money(sumMoney(pending.map((p) => p.total)))}
           </strong>
+          {overdue.length > 0 && ` · Vencido: ${money(sumMoney(overdue.map((p) => p.total)))}`}
         </p>
         {prefill === null && (
           <div className="flex flex-wrap gap-3">
@@ -377,7 +444,9 @@ export function Purchases({
         <PurchaseForm
           suppliers={suppliers}
           ingredients={ingredients}
+          prices={prices}
           today={today}
+          initialSupplier={initialSupplier ?? ''}
           prefill={prefill}
           onDone={() => setPrefill(null)}
         />
@@ -397,7 +466,7 @@ export function Purchases({
               <h2 className="text-lg font-bold">{title}</h2>
               <ul className="mt-2 divide-y divide-stone-200 border border-stone-300 bg-white">
                 {purchases.map((purchase) => (
-                  <PurchaseRow key={purchase.id} purchase={purchase} />
+                  <PurchaseRow key={purchase.id} purchase={purchase} today={today} />
                 ))}
               </ul>
             </section>
