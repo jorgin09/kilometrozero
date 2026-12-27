@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { addStaff, resetStaffPassword, updateStaff } from '@/lib/cafe/staff-actions'
 import type { CafeRole, CafeStaffMember } from '@/lib/cafe/types'
-import { RowMenu } from './RowMenu'
+import { RowActions, type RowAction } from './RowActions'
 import { SectionTitle } from './SectionIcon'
 import { FIELD, PRIMARY_BUTTON } from './styles'
 
@@ -57,7 +57,7 @@ function StaffRow({
 
   return (
     <li className="p-4">
-      <div className="flex items-center justify-between gap-x-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <p className="font-semibold">
             {member.name}
@@ -68,23 +68,25 @@ function StaffRow({
             {ROLE_LABELS[member.role]} · {member.email}
           </p>
         </div>
-        <RowMenu
+        <RowActions
           name={member.name}
           disabled={pending}
           actions={[
             {
               label: 'Renombrar',
+              icon: 'edit',
               onSelect: () => {
                 const name = prompt('Nombre', member.name)
                 if (name !== null) save({ name })
               },
             },
-            { label: 'Nueva contraseña', onSelect: resetPassword },
+            { label: 'Contraseña', icon: 'password', onSelect: resetPassword },
             ...(isSelf
               ? []
-              : [
+              : ([
                   {
                     label: `Hacer ${ROLE_LABELS[otherRole].toLowerCase()}`,
+                    icon: 'role',
                     onSelect: () => {
                       if (
                         confirm(
@@ -97,6 +99,7 @@ function StaffRow({
                   },
                   {
                     label: member.active ? 'Quitar acceso' : 'Devolver acceso',
+                    icon: member.active ? 'block' : 'unblock',
                     danger: member.active,
                     onSelect: () => {
                       if (!member.active || confirm(`¿Quitar el acceso a ${member.name}?`)) {
@@ -104,7 +107,7 @@ function StaffRow({
                       }
                     },
                   },
-                ]),
+                ] satisfies RowAction[])),
           ]}
         />
       </div>

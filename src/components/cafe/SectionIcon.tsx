@@ -11,17 +11,36 @@ const ICONS = {
   inventory: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   staff:
     'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.3a5 5 0 0 1 3.5 4.7v1',
-  losses: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+  losses: 'M3 6l6 6 4-4 8 8M21 10v6h-6',
   recipes: 'M6 3h12v18H6zM9.5 3v18M12.5 8h3M12.5 12h3',
   purchases:
     'M3 4h2.5l2 11h10l2-8H6.2M9 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2M16.5 20.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2',
   suppliers:
     'M9 17h6M5 17H3V6h11v11M14 10h4l3 3.5V17h-2M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  // Acciones
+  count: 'M9 4h6v3H9zM9 5H6v16h12V5h-3M9 14l2 2 4-4',
+  edit: 'M4 20l1-4L16.5 4.5l3 3L8 19zM14 7l3 3',
+  delete: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6',
+  cancel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M5.7 5.7l12.6 12.6',
+  remove: 'M6 6l12 12M18 6L6 18',
+  save: 'M4 12.5l5 5L20 6.5',
+  password: 'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8M11 12l8-8M16 7l3 3',
+  role: 'M4 8h15l-4-4M20 16H5l4 4',
+  block: 'M6 11h12v10H6zM8.5 11V7a3.5 3.5 0 0 1 7 0v4',
+  unblock: 'M6 11h12v10H6zM8.5 11V7a3.5 3.5 0 0 1 6.8-1',
+  bank: 'M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18',
 }
 
-export type Section = keyof typeof ICONS
+export type IconName = keyof typeof ICONS
+export type Section = IconName
 
-export function SectionIcon({ section, className = 'size-5' }: { section: Section; className?: string }) {
+export function SectionIcon({
+  section,
+  className = 'size-5',
+}: {
+  section: Section
+  className?: string
+}) {
   return (
     <svg
       aria-hidden

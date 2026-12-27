@@ -17,6 +17,7 @@ import type {
   PurchasePayment,
   StockUnit,
 } from '@/lib/cafe/types'
+import { ActionButton } from './RowActions'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
@@ -345,39 +346,43 @@ export function PurchaseRow({ purchase: p, today }: { purchase: CafePurchase; to
             {p.cancelled_at ? 'Anulada' : PAYMENTS[p.payment]}
             {p.due_on && <span className="block">{describeDue(p.due_on, today)}</span>}
           </p>
-        </div>
-      </div>
-      {!p.cancelled_at && (
-        <div className="flex flex-wrap justify-end gap-x-5">
-          {isPending &&
-            (['register', 'other'] as const).map((payment) => (
-              <button
-                key={payment}
+          {!p.cancelled_at && (
+            <div className="mt-2 flex flex-wrap justify-end gap-1">
+              {isPending &&
+                (['register', 'other'] as const).map((payment) => (
+                  <ActionButton
+                    key={payment}
+                    icon={payment === 'register' ? 'register' : 'bank'}
+                    disabled={pending}
+                    onClick={() => {
+                      const from =
+                        payment === 'register'
+                          ? 'con efectivo de la caja'
+                          : 'por banco u otro medio'
+                      if (confirm(`¿Registrar el pago de ${money(p.total)} ${from}?`)) {
+                        run(() => payPurchase(p.id, payment))
+                      }
+                    }}
+                  >
+                    {payment === 'register' ? 'Pagar de la caja' : 'Pagada por banco'}
+                  </ActionButton>
+                ))}
+              <ActionButton
+                icon="cancel"
+                danger
                 disabled={pending}
                 onClick={() => {
-                  const from = payment === 'register' ? 'con efectivo de la caja' : 'por banco u otro medio'
-                  if (confirm(`¿Registrar el pago de ${money(p.total)} ${from}?`)) {
-                    run(() => payPurchase(p.id, payment))
+                  if (confirm(`¿Anular la compra #${p.number}? Se restará del inventario.`)) {
+                    run(() => cancelPurchase(p.id))
                   }
                 }}
-                className={LINK_BUTTON}
               >
-                {payment === 'register' ? 'Pagar de la caja' : 'Pagada por banco'}
-              </button>
-            ))}
-          <button
-            disabled={pending}
-            onClick={() => {
-              if (confirm(`¿Anular la compra #${p.number}? Se restará del inventario.`)) {
-                run(() => cancelPurchase(p.id))
-              }
-            }}
-            className={`${LINK_BUTTON} text-red-700`}
-          >
-            Anular
-          </button>
+                Anular
+              </ActionButton>
+            </div>
+          )}
         </div>
-      )}
+      </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

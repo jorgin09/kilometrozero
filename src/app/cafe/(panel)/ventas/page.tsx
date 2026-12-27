@@ -36,7 +36,13 @@ export default async function CafeVentasPage({
         <form className="flex items-end gap-2">
           <label className="text-sm font-medium">
             Fecha
-            <input key={date} type="date" name="fecha" defaultValue={date} className={`${FIELD} mt-1`} />
+            <input
+              key={date}
+              type="date"
+              name="fecha"
+              defaultValue={date}
+              className={`${FIELD} mt-1`}
+            />
           </label>
           <button className={SECONDARY_BUTTON}>Ver</button>
         </form>
@@ -59,7 +65,9 @@ export default async function CafeVentasPage({
           return (
             <div key={method} className="border border-stone-300 bg-white p-4">
               <dt className="text-sm text-stone-600">{PAYMENT_LABELS[method]}</dt>
-              <dd className="mt-1 text-2xl font-bold">{money(sumMoney(paid.map((o) => o.total)))}</dd>
+              <dd className="mt-1 text-2xl font-bold">
+                {money(sumMoney(paid.map((o) => o.total)))}
+              </dd>
               <dd className="text-sm text-stone-600">
                 {paid.length} {paid.length === 1 ? 'pedido' : 'pedidos'}
               </dd>
@@ -100,7 +108,7 @@ export default async function CafeVentasPage({
                     {STATUS_LABELS[order.status]}
                     {isCancelled && order.cancelled_by_name && ` por ${order.cancelled_by_name}`}
                   </p>
-                  <div className="flex justify-end gap-4">
+                  <div className="mt-1 flex justify-end gap-1">
                     <TicketLink number={order.number} />
                     {!isCancelled && <CancelOrderButton id={order.id} number={order.number} />}
                   </div>

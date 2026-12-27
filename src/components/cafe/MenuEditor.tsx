@@ -9,14 +9,8 @@ import {
   saveProduct,
 } from '@/lib/cafe/actions'
 import { money } from '@/lib/cafe/format'
-import type {
-  CafeCategory,
-  CafeDiscount,
-  CafeExtra,
-  CafeMenu,
-  CafeProduct,
-} from '@/lib/cafe/types'
-import { RowMenu } from './RowMenu'
+import type { CafeCategory, CafeDiscount, CafeExtra, CafeMenu, CafeProduct } from '@/lib/cafe/types'
+import { ActionButton, RowActions } from './RowActions'
 import { SectionTitle } from './SectionIcon'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
@@ -203,44 +197,42 @@ function ProductRow({ product, onEdit }: { product: CafeProduct; onEdit: () => v
             {product.sizes.map((s) => `${s.name} ${money(s.price)}`).join(' · ')}
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <button
-            disabled={pending}
-            onClick={() =>
-              run(() =>
-                saveProduct({
-                  id: product.id,
-                  categoryId: product.category_id,
-                  name: product.name,
-                  available: !product.available,
-                  allowsExtras: product.allows_extras,
-                  sizes: product.sizes,
-                })
-              )
-            }
-            className={LINK_BUTTON}
-          >
-            {product.available ? 'Marcar agotado' : 'Volver a vender'}
-          </button>
-          <RowMenu
-            name={product.name}
-            disabled={pending}
-            actions={[
-              { label: 'Editar', onSelect: onEdit },
-              {
-                label: 'Eliminar',
-                danger: true,
-                onSelect: () => {
-                  if (
-                    confirm(`¿Eliminar "${product.name}" del menú? Las ventas anteriores se conservan.`)
-                  ) {
-                    run(() => deleteMenuItem('product', product.id))
-                  }
-                },
+        <RowActions
+          name={product.name}
+          disabled={pending}
+          actions={[
+            {
+              label: product.available ? 'Marcar agotado' : 'Volver a vender',
+              icon: product.available ? 'cancel' : 'sell',
+              onSelect: () =>
+                run(() =>
+                  saveProduct({
+                    id: product.id,
+                    categoryId: product.category_id,
+                    name: product.name,
+                    available: !product.available,
+                    allowsExtras: product.allows_extras,
+                    sizes: product.sizes,
+                  })
+                ),
+            },
+            { label: 'Editar', icon: 'edit', onSelect: onEdit },
+            {
+              label: 'Eliminar',
+              icon: 'delete',
+              danger: true,
+              onSelect: () => {
+                if (
+                  confirm(
+                    `¿Eliminar "${product.name}" del menú? Las ventas anteriores se conservan.`
+                  )
+                ) {
+                  run(() => deleteMenuItem('product', product.id))
+                }
               },
-            ]}
-          />
-        </div>
+            },
+          ]}
+        />
       </div>
       <ErrorText>{error}</ErrorText>
     </li>
@@ -254,12 +246,13 @@ function CategoryRow({ category }: { category: CafeCategory }) {
     <div className="mb-2">
       <div className="flex items-center gap-4">
         <h3 className="mr-auto font-semibold">{category.name}</h3>
-        <RowMenu
+        <RowActions
           name={category.name}
           disabled={pending}
           actions={[
             {
               label: 'Renombrar',
+              icon: 'edit',
               onSelect: () => {
                 const name = prompt('Nombre de la categoría', category.name)
                 if (name !== null) run(() => saveCategory(category.id, name))
@@ -267,6 +260,7 @@ function CategoryRow({ category }: { category: CafeCategory }) {
             },
             {
               label: 'Eliminar',
+              icon: 'delete',
               danger: true,
               onSelect: () => {
                 if (confirm(`¿Eliminar la categoría "${category.name}"?`)) {
@@ -322,10 +316,7 @@ function ExtraForm({ extra }: { extra: CafeExtra | null }) {
   const [price, setPrice] = useState(extra ? String(extra.price) : '')
   const [available, setAvailable] = useState(extra?.available ?? true)
   const changed =
-    !extra ||
-    name !== extra.name ||
-    Number(price) !== extra.price ||
-    available !== extra.available
+    !extra || name !== extra.name || Number(price) !== extra.price || available !== extra.available
 
   return (
     <form
@@ -365,7 +356,7 @@ function ExtraForm({ extra }: { extra: CafeExtra | null }) {
           className={`${FIELD} max-w-24`}
         />
       </div>
-      <div className="flex items-center gap-4 text-sm">
+      <div className="mt-2 flex items-center gap-1 text-sm">
         {extra && (
           <label className="mr-auto flex min-h-11 items-center gap-2">
             <input
@@ -377,22 +368,22 @@ function ExtraForm({ extra }: { extra: CafeExtra | null }) {
             Disponible
           </label>
         )}
-        <button disabled={pending || !changed} className={LINK_BUTTON}>
+        <ActionButton type="submit" icon="save" disabled={pending || !changed}>
           {extra ? 'Guardar' : 'Agregar extra'}
-        </button>
+        </ActionButton>
         {extra && (
-          <button
-            type="button"
+          <ActionButton
+            icon="delete"
+            danger
             disabled={pending}
             onClick={() => {
               if (confirm(`¿Eliminar el extra "${extra.name}"?`)) {
                 run(() => deleteMenuItem('extra', extra.id))
               }
             }}
-            className={`${LINK_BUTTON} text-red-700`}
           >
             Eliminar
-          </button>
+          </ActionButton>
         )}
       </div>
       <ErrorText>{error}</ErrorText>
@@ -480,7 +471,7 @@ function DiscountForm({ discount }: { discount: CafeDiscount | null }) {
         />
         Los baristas lo pueden usar
       </label>
-      <div className="flex items-center gap-4 text-sm">
+      <div className="mt-2 flex items-center gap-1 text-sm">
         {discount && (
           <label className="mr-auto flex min-h-11 items-center gap-2">
             <input
@@ -492,22 +483,22 @@ function DiscountForm({ discount }: { discount: CafeDiscount | null }) {
             Disponible
           </label>
         )}
-        <button disabled={pending || !changed} className={LINK_BUTTON}>
+        <ActionButton type="submit" icon="save" disabled={pending || !changed}>
           {discount ? 'Guardar' : 'Agregar descuento'}
-        </button>
+        </ActionButton>
         {discount && (
-          <button
-            type="button"
+          <ActionButton
+            icon="delete"
+            danger
             disabled={pending}
             onClick={() => {
               if (confirm(`¿Eliminar el descuento "${discount.name}"?`)) {
                 run(() => deleteMenuItem('discount', discount.id))
               }
             }}
-            className={`${LINK_BUTTON} text-red-700`}
           >
             Eliminar
-          </button>
+          </ActionButton>
         )}
       </div>
       <ErrorText>{error}</ErrorText>

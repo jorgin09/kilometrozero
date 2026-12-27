@@ -55,7 +55,7 @@ function OrderCard({ order, isOwner }: { order: CafeOrder; isOwner: boolean }) {
           <button onClick={advance} disabled={pending} className={`${PRIMARY_BUTTON} w-full`}>
             {pending ? 'Guardando...' : next.label}
           </button>
-          <div className="flex justify-between">
+          <div className="mt-2 flex justify-between">
             <TicketLink number={order.number} />
             {isOwner && <CancelOrderButton id={order.id} number={order.number} />}
           </div>

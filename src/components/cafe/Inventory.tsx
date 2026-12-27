@@ -10,7 +10,8 @@ import type {
   StockMovementKind,
   StockUnit,
 } from '@/lib/cafe/types'
-import { RowMenu } from './RowMenu'
+import { RowActions } from './RowActions'
+import { SectionIcon } from './SectionIcon'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
@@ -19,6 +20,8 @@ const MOVEMENT_LABELS: Record<StockMovementKind, string> = {
   waste: 'Pérdida',
   count: 'Conteo',
 }
+
+const MOVEMENT_ICONS = { purchase: 'purchases', waste: 'losses', count: 'count' } as const
 
 const UNIT_LABELS: Record<StockUnit, string> = {
   g: 'Gramos (g)',
@@ -184,16 +187,25 @@ function IngredientRow({ ingredient: i }: { ingredient: CafeIngredient }) {
           {formatQuantity(i.stock, i.unit)}
           {isLow(i) && <span className="block text-sm font-semibold">Por comprar</span>}
         </p>
-        <RowMenu
+        <RowActions
           name={i.name}
           disabled={pending}
           actions={[
-            { label: 'Registrar compra', href: `/cafe/inventario/compras?ingrediente=${i.id}` },
-            { label: 'Registrar pérdida', href: `/cafe/inventario/perdidas?ingrediente=${i.id}` },
-            { label: 'Contar existencias', onSelect: () => setOpen('count') },
-            { label: 'Editar', onSelect: () => setOpen('edit') },
+            {
+              label: 'Compra',
+              icon: 'purchases',
+              href: `/cafe/inventario/compras?ingrediente=${i.id}`,
+            },
+            {
+              label: 'Pérdida',
+              icon: 'losses',
+              href: `/cafe/inventario/perdidas?ingrediente=${i.id}`,
+            },
+            { label: 'Conteo', icon: 'count', onSelect: () => setOpen('count') },
+            { label: 'Editar', icon: 'edit', onSelect: () => setOpen('edit') },
             {
               label: 'Eliminar',
+              icon: 'delete',
               danger: true,
               onSelect: () => {
                 if (confirm(`¿Eliminar "${i.name}" y su historial de movimientos?`)) {
@@ -263,8 +275,9 @@ export function Inventory({
               const ingredient = byId.get(m.ingredient_id)
               return (
                 ingredient && (
-                  <li key={m.id} className="flex flex-wrap justify-between gap-x-6 px-4 py-3">
-                    <span className="min-w-0 break-words">
+                  <li key={m.id} className="flex flex-wrap items-center gap-x-3 px-4 py-3">
+                    <SectionIcon section={MOVEMENT_ICONS[m.kind]} />
+                    <span className="min-w-0 flex-1 break-words">
                       <strong>{MOVEMENT_LABELS[m.kind]}</strong> · {ingredient.name}
                       {m.note && ` · ${m.note}`}
                       <span className="block text-stone-600">

@@ -6,10 +6,9 @@ import { useState } from 'react'
 import { money } from '@/lib/cafe/format'
 import { deleteSupplier, saveSupplier } from '@/lib/cafe/inventory-actions'
 import type { CafeSupplier } from '@/lib/cafe/types'
+import { ActionButton } from './RowActions'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
-
-const LINK_BUTTON = 'min-h-11 text-sm underline disabled:opacity-50'
 
 function SupplierForm({ supplier, onDone }: { supplier: CafeSupplier | null; onDone: () => void }) {
   const { pending, error, run } = useAction()
@@ -128,7 +127,12 @@ export function SupplierDetails({ supplier: s }: { supplier: CafeSupplier }) {
     { label: 'Contacto', value: s.contact },
     { label: 'WhatsApp', value: s.phone },
     { label: 'NIT', value: s.tax_id },
-    { label: 'Crédito', value: s.credit_days ? `${s.credit_days} ${s.credit_days === 1 ? 'día' : 'días'}` : 'Sin plazo definido' },
+    {
+      label: 'Crédito',
+      value: s.credit_days
+        ? `${s.credit_days} ${s.credit_days === 1 ? 'día' : 'días'}`
+        : 'Sin plazo definido',
+    },
     { label: 'Datos para pagarle', value: s.payment_info },
     { label: 'Nota', value: s.note },
   ].filter((d) => d.value)
@@ -142,11 +146,13 @@ export function SupplierDetails({ supplier: s }: { supplier: CafeSupplier }) {
           </div>
         ))}
       </dl>
-      <div className="mt-2 flex gap-5">
-        <button onClick={() => setEditing(true)} className={LINK_BUTTON}>
+      <div className="mt-3 flex gap-1">
+        <ActionButton icon="edit" onClick={() => setEditing(true)}>
           Editar datos
-        </button>
-        <button
+        </ActionButton>
+        <ActionButton
+          icon="delete"
+          danger
           disabled={pending}
           onClick={() => {
             if (confirm(`¿Eliminar a ${s.name}?`)) {
@@ -156,10 +162,9 @@ export function SupplierDetails({ supplier: s }: { supplier: CafeSupplier }) {
               )
             }
           }}
-          className={`${LINK_BUTTON} text-red-700`}
         >
           Eliminar
-        </button>
+        </ActionButton>
       </div>
       {error && (
         <p role="alert" className="text-sm text-red-700">

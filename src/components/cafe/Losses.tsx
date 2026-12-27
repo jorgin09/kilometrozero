@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { formatDateTime, formatQuantity, LOSS_REASONS, money, PACKAGES } from '@/lib/cafe/format'
 import { cancelLoss, registerLoss } from '@/lib/cafe/inventory-actions'
 import type { CafeIngredient, CafeLoss, CafeMenu, LossReason } from '@/lib/cafe/types'
+import { ActionButton } from './RowActions'
 import { FIELD, PRIMARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
@@ -238,17 +239,18 @@ function LossRow({ loss: l, isOwner }: { loss: CafeLoss; isOwner: boolean }) {
           <p className="text-sm text-red-700">Anulada por {l.cancelled_by_name}</p>
         ) : (
           isOwner && (
-            <button
+            <ActionButton
+              icon="cancel"
+              danger
               disabled={pending}
               onClick={() => {
                 if (confirm(`¿Anular la pérdida de "${l.item_name}"? Regresa al inventario.`)) {
                   run(() => cancelLoss(l.id))
                 }
               }}
-              className="min-h-11 text-sm text-red-700 underline disabled:opacity-50"
             >
               Anular
-            </button>
+            </ActionButton>
           )
         )}
         {error && (

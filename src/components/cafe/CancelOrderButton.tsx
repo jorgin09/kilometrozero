@@ -2,6 +2,7 @@
 
 import { useTransition } from 'react'
 import { setOrderStatus } from '@/lib/cafe/actions'
+import { ActionButton } from './RowActions'
 
 export function CancelOrderButton({ id, number }: { id: string; number: number }) {
   const [pending, startTransition] = useTransition()
@@ -19,12 +20,8 @@ export function CancelOrderButton({ id, number }: { id: string; number: number }
   }
 
   return (
-    <button
-      onClick={handleCancel}
-      disabled={pending}
-      className="min-h-11 text-sm text-red-700 underline disabled:opacity-50"
-    >
+    <ActionButton icon="cancel" danger onClick={handleCancel} disabled={pending}>
       {pending ? 'Anulando...' : 'Anular'}
-    </button>
+    </ActionButton>
   )
 }

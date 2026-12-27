@@ -1,3 +1,6 @@
+import { actionClass } from './RowActions'
+import { SectionIcon } from './SectionIcon'
+
 export function TicketLink({ number }: { number: number }) {
   return (
     <a
@@ -5,8 +8,9 @@ export function TicketLink({ number }: { number: number }) {
       target="_blank"
       rel="noopener"
       aria-label={`Ticket del pedido ${number}`}
-      className="inline-flex min-h-11 items-center text-sm underline"
+      className={`${actionClass()} hover:bg-moss-dark hover:text-paper`}
     >
+      <SectionIcon section="sales" />
       Ticket
     </a>
   )

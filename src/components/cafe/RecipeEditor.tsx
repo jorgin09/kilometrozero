@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { formatQuantity, money } from '@/lib/cafe/format'
 import { saveRecipe } from '@/lib/cafe/inventory-actions'
 import type { CafeIngredient, CafeMenu, CafeRecipeItem } from '@/lib/cafe/types'
+import { ActionButton } from './RowActions'
 import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
@@ -127,7 +128,10 @@ function RecipeRow({
 }) {
   const [editing, setEditing] = useState(false)
   const byId = new Map(ingredients.map((i) => [i.id, i]))
-  const cost = items.reduce((sum, item) => sum + item.quantity * (byId.get(item.ingredient_id)?.cost ?? 0), 0)
+  const cost = items.reduce(
+    (sum, item) => sum + item.quantity * (byId.get(item.ingredient_id)?.cost ?? 0),
+    0
+  )
 
   return (
     <li className="p-4">
@@ -165,9 +169,12 @@ function RecipeRow({
           </dl>
         )}
         {!editing && (
-          <button onClick={() => setEditing(true)} className="min-h-11 text-sm underline">
+          <ActionButton
+            icon={items.length > 0 ? 'edit' : 'recipes'}
+            onClick={() => setEditing(true)}
+          >
             {items.length > 0 ? 'Editar receta' : 'Crear receta'}
-          </button>
+          </ActionButton>
         )}
       </div>
       {editing && (
