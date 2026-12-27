@@ -17,7 +17,8 @@ import type {
   CafeProduct,
 } from '@/lib/cafe/types'
 import { RowMenu } from './RowMenu'
-import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON, TITLE } from './styles'
+import { SectionTitle } from './SectionIcon'
+import { FIELD, PRIMARY_BUTTON, SECONDARY_BUTTON } from './styles'
 import { useAction } from './useAction'
 
 const CHECKBOX = 'h-5 w-5 accent-moss-dark'
@@ -522,7 +523,9 @@ export function MenuEditor({ menu }: { menu: CafeMenu }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        <h1 className={`${TITLE} mr-auto`}>Menú</h1>
+        <SectionTitle section="menu" className="mr-auto">
+          Menú
+        </SectionTitle>
         <a href="/menu" target="_blank" rel="noopener" className="py-3 text-sm underline">
           Ver menú público
         </a>

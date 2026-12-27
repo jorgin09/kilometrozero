@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BarChart } from '@/components/cafe/BarChart'
-import { FIELD, SECONDARY_BUTTON, TITLE } from '@/components/cafe/styles'
+import { SectionTitle } from '@/components/cafe/SectionIcon'
+import { FIELD, SECONDARY_BUTTON } from '@/components/cafe/styles'
 import { getLosses, getReport, requireOwner } from '@/lib/cafe/dal'
 import {
   addDays,
@@ -64,7 +65,7 @@ export default async function CafeReportesPage({
 
   return (
     <div>
-      <h1 className={TITLE}>Reportes</h1>
+      <SectionTitle section="reports">Reportes</SectionTitle>
 
       <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
         <nav aria-label="Periodo" className="flex flex-wrap gap-2">

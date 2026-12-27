@@ -8,7 +8,8 @@ import type { CafeOrder, OrderStatus } from '@/lib/cafe/types'
 import { CancelOrderButton } from './CancelOrderButton'
 import { OrderItems } from './OrderItems'
 import { TicketLink } from './TicketLink'
-import { PRIMARY_BUTTON, TITLE } from './styles'
+import { SectionTitle } from './SectionIcon'
+import { PRIMARY_BUTTON } from './styles'
 
 const REFRESH_MS = 15_000
 
@@ -93,7 +94,7 @@ export function OrderBoard({
 
   return (
     <div>
-      <h1 className={TITLE}>Pedidos</h1>
+      <SectionTitle section="orders">Pedidos</SectionTitle>
       <div className="mt-4 grid gap-4 md:grid-cols-3 lg:gap-6">
         {columns.map(({ title, orders, hideCount }) => (
           <section key={title}>

@@ -1,6 +1,6 @@
 import { InventoryTabs } from '@/components/cafe/InventoryTabs'
 import { Losses } from '@/components/cafe/Losses'
-import { TITLE } from '@/components/cafe/styles'
+import { SectionTitle } from '@/components/cafe/SectionIcon'
 import { getMenu } from '@/lib/cafe/dal'
 import { getLossBoard } from '@/lib/cafe/inventory'
 
@@ -20,7 +20,7 @@ export default async function CafeLossesPage({
       {isOwner ? (
         <InventoryTabs current="/cafe/inventario/perdidas" />
       ) : (
-        <h1 className={TITLE}>Pérdidas</h1>
+        <SectionTitle section="losses">Pérdidas</SectionTitle>
       )}
       <Losses
         menu={menu}

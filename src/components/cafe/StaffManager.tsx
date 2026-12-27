@@ -4,7 +4,8 @@ import { useState, useTransition } from 'react'
 import { addStaff, resetStaffPassword, updateStaff } from '@/lib/cafe/staff-actions'
 import type { CafeRole, CafeStaffMember } from '@/lib/cafe/types'
 import { RowMenu } from './RowMenu'
-import { FIELD, PRIMARY_BUTTON, TITLE } from './styles'
+import { SectionTitle } from './SectionIcon'
+import { FIELD, PRIMARY_BUTTON } from './styles'
 
 const ROLE_LABELS: Record<CafeRole, string> = { barista: 'Barista', owner: 'Dueño' }
 const LINK_BUTTON = 'min-h-11 text-sm underline disabled:opacity-50'
@@ -203,7 +204,7 @@ export function StaffManager({ staff, selfId }: { staff: CafeStaffMember[]; self
 
   return (
     <div>
-      <h1 className={TITLE}>Personal</h1>
+      <SectionTitle section="staff">Personal</SectionTitle>
 
       {notice && (
         <div role="status" className="mt-4 border border-moss-dark bg-white p-4">

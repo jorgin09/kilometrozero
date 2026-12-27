@@ -3,21 +3,27 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef } from 'react'
+import { type Section, SectionIcon } from './SectionIcon'
 
-const SHARED = [
-  { href: '/cafe', label: 'Vender' },
-  { href: '/cafe/pedidos', label: 'Pedidos' },
-  { href: '/cafe/caja', label: 'Caja' },
+type NavLink = { href: string; label: string; section: Section }
+
+const SHARED: NavLink[] = [
+  { href: '/cafe', label: 'Vender', section: 'sell' },
+  { href: '/cafe/pedidos', label: 'Pedidos', section: 'orders' },
+  { href: '/cafe/caja', label: 'Caja', section: 'register' },
 ]
 // El dueño llega a las pérdidas desde las pestañas de Inventario
-const BARISTA_LINKS = [...SHARED, { href: '/cafe/inventario/perdidas', label: 'Pérdidas' }]
-const OWNER_LINKS = [
+const BARISTA_LINKS: NavLink[] = [
   ...SHARED,
-  { href: '/cafe/ventas', label: 'Ventas' },
-  { href: '/cafe/reportes', label: 'Reportes' },
-  { href: '/cafe/menu', label: 'Menú' },
-  { href: '/cafe/inventario', label: 'Inventario' },
-  { href: '/cafe/personal', label: 'Personal' },
+  { href: '/cafe/inventario/perdidas', label: 'Pérdidas', section: 'losses' },
+]
+const OWNER_LINKS: NavLink[] = [
+  ...SHARED,
+  { href: '/cafe/ventas', label: 'Ventas', section: 'sales' },
+  { href: '/cafe/reportes', label: 'Reportes', section: 'reports' },
+  { href: '/cafe/menu', label: 'Menú', section: 'menu' },
+  { href: '/cafe/inventario', label: 'Inventario', section: 'inventory' },
+  { href: '/cafe/personal', label: 'Personal', section: 'staff' },
 ]
 
 export function CafeNav({ isOwner }: { isOwner: boolean }) {
@@ -41,10 +47,11 @@ export function CafeNav({ isOwner }: { isOwner: boolean }) {
             key={link.href}
             href={link.href}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-12 items-center border-b-4 border-t-4 border-t-transparent px-3 md:px-2 lg:px-4 ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 border-b-4 border-t-4 border-t-transparent px-3 text-[13px] leading-none md:px-2 lg:px-4 ${
               active ? 'border-b-paper' : 'border-b-transparent text-paper/70 hover:text-paper'
             }`}
           >
+            <SectionIcon section={link.section} />
             {link.label}
           </Link>
         )

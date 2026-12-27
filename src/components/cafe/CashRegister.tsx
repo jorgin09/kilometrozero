@@ -4,7 +4,8 @@ import { useState, useTransition } from 'react'
 import { addMovement, closeShift, openShift } from '@/lib/cafe/actions'
 import { formatDateTime, formatTime, money, MOVEMENT_LABELS, sumMoney } from '@/lib/cafe/format'
 import type { ActionResult, CafeShift, MovementKind } from '@/lib/cafe/types'
-import { FIELD, PRIMARY_BUTTON, TITLE } from './styles'
+import { SectionTitle } from './SectionIcon'
+import { FIELD, PRIMARY_BUTTON } from './styles'
 
 const PANEL = 'border border-stone-300 bg-white p-4'
 
@@ -271,7 +272,7 @@ export function CashRegister({
   return (
     <div className="space-y-8">
       <div>
-        <h1 className={TITLE}>Caja</h1>
+        <SectionTitle section="register">Caja</SectionTitle>
         {open ? (
           <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
             <div className="space-y-4">

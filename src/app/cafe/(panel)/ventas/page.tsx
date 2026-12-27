@@ -1,7 +1,8 @@
 import { CancelOrderButton } from '@/components/cafe/CancelOrderButton'
 import { OrderItems } from '@/components/cafe/OrderItems'
 import { TicketLink } from '@/components/cafe/TicketLink'
-import { FIELD, SECONDARY_BUTTON, TITLE } from '@/components/cafe/styles'
+import { SectionTitle } from '@/components/cafe/SectionIcon'
+import { FIELD, SECONDARY_BUTTON } from '@/components/cafe/styles'
 import { getSales, requireOwner } from '@/lib/cafe/dal'
 import {
   formatTime,
@@ -31,7 +32,7 @@ export default async function CafeVentasPage({
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className={TITLE}>Ventas del día</h1>
+        <SectionTitle section="sales">Ventas del día</SectionTitle>
         <form className="flex items-end gap-2">
           <label className="text-sm font-medium">
             Fecha
