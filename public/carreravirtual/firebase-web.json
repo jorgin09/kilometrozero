@@ -1,8 +1,8 @@
 {
-  "apiKey": "",
-  "authDomain": "",
-  "projectId": "",
-  "storageBucket": "",
-  "messagingSenderId": "",
-  "appId": ""
+  "apiKey": "AIzaSyASfG52Q7Q9AkM4e8pUrb7VmTSeKHa47uI",
+  "authDomain": "km0-adventure.firebaseapp.com",
+  "projectId": "km0-adventure",
+  "storageBucket": "km0-adventure.firebasestorage.app",
+  "messagingSenderId": "931387604179",
+  "appId": "1:931387604179:web:23f6938c7f174ad921a826"
 }

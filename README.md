@@ -123,7 +123,7 @@ Página independiente en `/carreravirtual` (archivos en `public/carreravirtual`)
 Para abrir inscripciones:
 
 1. Crea el proyecto de Firebase con los permisos del paquete `km0-firebase` y pasa sus pruebas.
-2. Copia los valores de la app web en `public/carreravirtual/firebase-web.json`. Son públicos; los
+2. La app web ya está en `public/carreravirtual/firebase-web.json`. Sus valores son públicos; los
    permisos de Firestore protegen los datos.
 3. Agrega `kilometrozero.com.gt` a los dominios autorizados de Firebase Authentication.
 4. En `public/carreravirtual/privacidad.html`, reemplaza `TU-CORREO` y `NOMBRE-DEL-RESPONSABLE`.
