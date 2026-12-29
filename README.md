@@ -115,6 +115,19 @@ Inscripciones con pago por transferencia, en `/carreras`. Las administra el due�
 No se envían correos: el corredor ve los cambios en **Mis carreras**. Si olvida su contraseña,
 el dueño le crea una nueva desde la lista de inscripciones.
 
+## 9. Carrera virtual KM0 Adventure
+
+Página independiente en `/carreravirtual` (archivos en `public/carreravirtual`). No depende de
+`COMING_SOON` ni usa las tablas de `/carreras`: guarda sus datos en Firebase.
+
+Para abrir inscripciones:
+
+1. Crea el proyecto de Firebase con los permisos del paquete `km0-firebase` y pasa sus pruebas.
+2. La app web ya está en `public/carreravirtual/firebase-web.json`. Sus valores son públicos; los
+   permisos de Firestore protegen los datos.
+3. Agrega `kilometrozero.com.gt` a los dominios autorizados de Firebase Authentication.
+4. En `public/carreravirtual/privacidad.html`, reemplaza `TU-CORREO` y `NOMBRE-DEL-RESPONSABLE`.
+
 ## Estructura del proyecto
 
 ```

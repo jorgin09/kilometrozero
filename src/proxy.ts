@@ -4,6 +4,7 @@ import { createServerClient } from '@supabase/ssr'
 
 const COMING_SOON_PATH = '/proximamente'
 const CAFE_LOGIN_PATH = '/cafe/login'
+const VIRTUAL_RACE_PATH = '/carreravirtual'
 
 // Renueva la sesión. Con `loginPath`, manda ahí a quien no la tenga.
 // Los permisos reales se comprueban en lib/*/dal.ts y en la base de datos.
@@ -53,6 +54,14 @@ export async function proxy(request: NextRequest) {
   // Carreras virtuales: la lista es pública y cada página pide sesión si la necesita
   if (pathname === '/carreras' || pathname.startsWith('/carreras/')) {
     return sessionProxy(request)
+  }
+
+  // KM0 Adventure: página independiente en public/carreravirtual
+  if (pathname === VIRTUAL_RACE_PATH) {
+    return NextResponse.rewrite(new URL(`${VIRTUAL_RACE_PATH}/index.html`, request.url))
+  }
+  if (pathname === `${VIRTUAL_RACE_PATH}/privacidad`) {
+    return NextResponse.rewrite(new URL(`${VIRTUAL_RACE_PATH}/privacidad.html`, request.url))
   }
 
   if (pathname === '/tienda' || pathname.startsWith('/tienda/')) {
